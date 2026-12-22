@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -14,6 +15,8 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.text.Editable
 import android.text.InputType
@@ -23,6 +26,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
@@ -51,14 +55,38 @@ class SettingsActivity : Activity() {
     private var overlayPromptShown: Boolean = false
     private var overlayPromptDialog: AlertDialog? = null
     private var livePreviewEnabled: Boolean = false
+    private val previewHandler = Handler(Looper.getMainLooper())
+    private val previewRefreshRunnable = Runnable {
+        if (livePreviewEnabled && Settings.canDrawOverlays(this)) {
+            SidebarOverlayManager.show(applicationContext, config, livePreview = true)
+        }
+    }
+
+    private data class CoffeePalette(
+        val bg: Int,
+        val cardBg: Int,
+        val cardBorder: Int,
+        val textPrimary: Int,
+        val textSecondary: Int,
+        val accent: Int,
+        val accentText: Int,
+        val buttonBg: Int,
+        val buttonBorder: Int,
+        val buttonText: Int,
+        val trackOff: Int
+    )
+
+    private lateinit var palette: CoffeePalette
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         density = resources.displayMetrics.density
+        palette = buildCoffeePalette(isNightMode())
         config = ConfigStore.load(this)
         if (ConfigStore.isFirstRun(this)) {
             ConfigStore.save(this, config)
         }
+        applySystemBarColors()
         buildUi()
     }
 
@@ -69,6 +97,7 @@ class SettingsActivity : Activity() {
     }
 
     override fun onPause() {
+        previewHandler.removeCallbacks(previewRefreshRunnable)
         if (livePreviewEnabled) {
             livePreviewEnabled = false
             livePreviewSwitch?.isChecked = false
@@ -78,14 +107,117 @@ class SettingsActivity : Activity() {
     }
 
     override fun onDestroy() {
+        previewHandler.removeCallbacks(previewRefreshRunnable)
         overlayPromptDialog?.dismiss()
         overlayPromptDialog = null
         super.onDestroy()
     }
 
+    private fun buildCoffeePalette(dark: Boolean): CoffeePalette {
+        return if (dark) {
+            CoffeePalette(
+                bg = Color.parseColor("#1B120C"),
+                cardBg = Color.parseColor("#2A1C13"),
+                cardBorder = Color.parseColor("#473022"),
+                textPrimary = Color.parseColor("#F5EDE0"),
+                textSecondary = Color.parseColor("#C7B49E"),
+                accent = Color.parseColor("#D89652"),
+                accentText = Color.parseColor("#221209"),
+                buttonBg = Color.parseColor("#3B2619"),
+                buttonBorder = Color.parseColor("#5C3D29"),
+                buttonText = Color.parseColor("#F5EDE0"),
+                trackOff = Color.parseColor("#523A2B")
+            )
+        } else {
+            CoffeePalette(
+                bg = Color.parseColor("#F7F1E7"),
+                cardBg = Color.parseColor("#EFE4D4"),
+                cardBorder = Color.parseColor("#DCCAB3"),
+                textPrimary = Color.parseColor("#2C180E"),
+                textSecondary = Color.parseColor("#6D4E3A"),
+                accent = Color.parseColor("#B86D2B"),
+                accentText = Color.parseColor("#FFFBF4"),
+                buttonBg = Color.parseColor("#E3D3BD"),
+                buttonBorder = Color.parseColor("#CBB497"),
+                buttonText = Color.parseColor("#2C180E"),
+                trackOff = Color.parseColor("#CBB8A2")
+            )
+        }
+    }
+
+    private fun applySystemBarColors() {
+        window.decorView.setBackgroundColor(palette.bg)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = palette.bg
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = palette.bg
+        val insetsController = window.insetsController
+        if (insetsController != null) {
+            val lightFlags = if (isNightMode()) {
+                0
+            } else {
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            }
+            insetsController.setSystemBarsAppearance(
+                lightFlags,
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            )
+        }
+    }
+
+    private fun stylePrimaryButton(btn: Button) {
+        btn.setTextColor(palette.accentText)
+        btn.setTypeface(null, Typeface.BOLD)
+        btn.background = GradientDrawable().apply {
+            setColor(palette.accent)
+            cornerRadius = dp(10).toFloat()
+        }
+        btn.setPadding(dp(14), dp(10), dp(14), dp(10))
+    }
+
+    private fun styleSecondaryButton(btn: Button) {
+        btn.setTextColor(palette.buttonText)
+        btn.background = GradientDrawable().apply {
+            setColor(palette.buttonBg)
+            cornerRadius = dp(10).toFloat()
+            setStroke(dp(1), palette.buttonBorder)
+        }
+        btn.setPadding(dp(12), dp(8), dp(12), dp(8))
+    }
+
+    private fun styleSwitch(sw: Switch) {
+        sw.setTextColor(palette.textPrimary)
+        val thumbStates = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(palette.accent, palette.textSecondary)
+        )
+        val trackStates = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(Color.argb(140, Color.red(palette.accent), Color.green(palette.accent), Color.blue(palette.accent)), palette.trackOff)
+        )
+        sw.thumbTintList = thumbStates
+        sw.trackTintList = trackStates
+    }
+
+    private fun styleSeekBar(sb: SeekBar) {
+        val accentTint = ColorStateList.valueOf(palette.accent)
+        sb.progressTintList = accentTint
+        sb.thumbTintList = accentTint
+        sb.progressBackgroundTintList = ColorStateList.valueOf(palette.trackOff)
+    }
+
+    private fun styleEditText(et: EditText) {
+        et.setTextColor(palette.textPrimary)
+        et.setHintTextColor(palette.textSecondary)
+        et.backgroundTintList = ColorStateList.valueOf(palette.accent)
+    }
+
     private fun buildUi() {
         val scroll = ScrollView(this).apply {
             isFillViewport = true
+            setBackgroundColor(palette.bg)
         }
 
         val baseHorizontalPad = dp(16)
@@ -111,31 +243,18 @@ class SettingsActivity : Activity() {
         // Header
         root.addView(TextView(this).apply {
             text = "Cantuccini Sidebar"
-            textSize = 22f
+            textSize = 24f
+            setTextColor(palette.textPrimary)
             setTypeface(null, Typeface.BOLD)
-            setPadding(0, 0, 0, dp(12))
-        })
-
-        // Preview button
-        root.addView(Button(this).apply {
-            text = "Pré-visualizar / Alternar Sidebar"
-            setOnClickListener {
-                if (!Settings.canDrawOverlays(this@SettingsActivity)) {
-                    toast("Conceda primeiro a permissão 'Exibir sobre outros apps'.")
-                    openOverlayPermissionSettings()
-                } else {
-                    if (livePreviewEnabled) {
-                        livePreviewEnabled = false
-                        livePreviewSwitch?.isChecked = false
-                    }
-                    SidebarOverlayManager.toggle(applicationContext)
-                }
-            }
+            setPadding(0, 0, 0, dp(4))
         })
 
         // Section 1: Permissions (left status text + right graphic configure button)
         root.addView(sectionHeader("Permissões"))
-        overlayStatusText = TextView(this).apply { textSize = 14f }
+        overlayStatusText = TextView(this).apply {
+            textSize = 14f
+            setTextColor(palette.textPrimary)
+        }
         root.addView(
             createPermissionRow(
                 statusView = overlayStatusText,
@@ -144,7 +263,10 @@ class SettingsActivity : Activity() {
         )
 
         if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
-            accessibilityStatusText = TextView(this).apply { textSize = 14f }
+            accessibilityStatusText = TextView(this).apply {
+                textSize = 14f
+                setTextColor(palette.textPrimary)
+            }
             root.addView(
                 createPermissionRow(
                     statusView = accessibilityStatusText!!,
@@ -167,6 +289,13 @@ class SettingsActivity : Activity() {
         root.addView(buttonsListContainer)
         root.addView(Button(this).apply {
             text = "+ Adicionar Botão"
+            stylePrimaryButton(this)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(8)
+            }
             setOnClickListener { showAddButtonTypeDialog() }
         })
 
@@ -184,12 +313,18 @@ class SettingsActivity : Activity() {
         }
         backupRow.addView(Button(this).apply {
             text = "Exportar JSON"
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            styleSecondaryButton(this)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                rightMargin = dp(6)
+            }
             setOnClickListener { launchExportJson() }
         })
         backupRow.addView(Button(this).apply {
             text = "Importar JSON"
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            styleSecondaryButton(this)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                leftMargin = dp(6)
+            }
             setOnClickListener { launchImportJson() }
         })
         root.addView(backupRow)
@@ -203,7 +338,7 @@ class SettingsActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "Cantuccini Sidebar v$versionName (${EditionBridge.EDITION_NAME})"
             textSize = 12f
-            alpha = 0.6f
+            setTextColor(palette.textSecondary)
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, dp(24), 0, dp(8))
         })
@@ -271,7 +406,9 @@ class SettingsActivity : Activity() {
         config = config.copy(appearance = ConfigRules.clampAppearance(config.appearance))
         ConfigStore.save(this, config)
         if (livePreviewEnabled && Settings.canDrawOverlays(this)) {
-            SidebarOverlayManager.show(applicationContext, config, livePreview = true)
+            // Debounce slightly so One UI's SemBlurInfo compositor updates cleanly while dragging sliders
+            previewHandler.removeCallbacks(previewRefreshRunnable)
+            previewHandler.postDelayed(previewRefreshRunnable, 55L)
         } else if (SidebarOverlayManager.isVisible()) {
             SidebarOverlayManager.show(applicationContext, config, livePreview = false)
         }
@@ -282,9 +419,7 @@ class SettingsActivity : Activity() {
         return mode == Configuration.UI_MODE_NIGHT_YES
     }
 
-    private fun uiMonoTint(): Int {
-        return if (isNightMode()) Color.argb(235, 240, 240, 240) else Color.argb(220, 32, 34, 38)
-    }
+    private fun uiMonoTint(): Int = palette.textPrimary
 
     private fun createPermissionRow(
         statusView: TextView,
@@ -294,7 +429,7 @@ class SettingsActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(10), dp(8), dp(6), dp(8))
+            setPadding(dp(12), dp(8), dp(8), dp(8))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -303,8 +438,9 @@ class SettingsActivity : Activity() {
                 bottomMargin = dp(4)
             }
             background = GradientDrawable().apply {
-                setColor(if (isNightMode()) Color.argb(28, 255, 255, 255) else Color.argb(14, 0, 0, 0))
+                setColor(palette.cardBg)
                 cornerRadius = dp(10).toFloat()
+                setStroke(dp(1), palette.cardBorder)
             }
         }
 
@@ -313,12 +449,12 @@ class SettingsActivity : Activity() {
 
         val configBtn = ImageButton(this).apply {
             val d = getDrawable(R.drawable.ic_btn_settings)?.mutate()
-            d?.setTint(uiMonoTint())
+            d?.setTint(palette.accentText)
             setImageDrawable(d)
             contentDescription = contentDesc
             scaleType = ImageView.ScaleType.CENTER_INSIDE
             background = GradientDrawable().apply {
-                setColor(if (isNightMode()) Color.argb(38, 255, 255, 255) else Color.argb(22, 0, 0, 0))
+                setColor(palette.accent)
                 cornerRadius = dp(10).toFloat()
             }
             layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply {
@@ -337,19 +473,18 @@ class SettingsActivity : Activity() {
         if (config.buttons.isEmpty()) {
             buttonsListContainer.addView(TextView(this).apply {
                 text = "Nenhum botão configurado ainda."
-                alpha = 0.7f
+                setTextColor(palette.textSecondary)
                 setPadding(0, dp(6), 0, dp(8))
             })
             return
         }
 
         val monoTint = uiMonoTint()
-        val cardBgColor = if (isNightMode()) Color.argb(26, 255, 255, 255) else Color.argb(14, 0, 0, 0)
 
         config.buttons.forEachIndexed { index, btn ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(10), dp(10), dp(10), dp(8))
+                setPadding(dp(12), dp(10), dp(12), dp(8))
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -358,8 +493,9 @@ class SettingsActivity : Activity() {
                     bottomMargin = dp(4)
                 }
                 background = GradientDrawable().apply {
-                    setColor(cardBgColor)
+                    setColor(palette.cardBg)
                     cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), palette.cardBorder)
                 }
             }
 
@@ -386,12 +522,13 @@ class SettingsActivity : Activity() {
             textCol.addView(TextView(this).apply {
                 text = btn.label
                 textSize = 15f
+                setTextColor(palette.textPrimary)
                 setTypeface(null, Typeface.BOLD)
             })
             textCol.addView(TextView(this).apply {
                 text = buttonSubtitle(btn)
                 textSize = 12f
-                alpha = 0.72f
+                setTextColor(palette.textSecondary)
             })
             headerRow.addView(textCol)
             card.addView(headerRow)
@@ -433,11 +570,12 @@ class SettingsActivity : Activity() {
             textSize = 16f
             isEnabled = enabled
             alpha = if (enabled) 1f else 0.35f
+            styleSecondaryButton(this)
             minWidth = dp(48)
             minimumWidth = dp(48)
             minHeight = dp(42)
             minimumHeight = dp(42)
-            setPadding(dp(12), dp(6), dp(12), dp(6))
+            setPadding(dp(12), dp(4), dp(12), dp(4))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 dp(42)
@@ -786,10 +924,11 @@ class SettingsActivity : Activity() {
         appearanceContainer.removeAllViews()
         val a = config.appearance
 
-        // Live preview toggle: keeps sidebar open & non-touchable while adjusting sliders
+        // Live preview toggle: keeps sidebar open while adjusting sliders
         val previewToggle = Switch(this).apply {
             text = "Pré-visualização ao vivo enquanto edita"
             isChecked = livePreviewEnabled
+            styleSwitch(this)
             setPadding(0, dp(4), 0, dp(10))
             setOnCheckedChangeListener { _, checked ->
                 if (checked && !Settings.canDrawOverlays(this@SettingsActivity)) {
@@ -799,6 +938,7 @@ class SettingsActivity : Activity() {
                     return@setOnCheckedChangeListener
                 }
                 livePreviewEnabled = checked
+                previewHandler.removeCallbacks(previewRefreshRunnable)
                 if (checked) {
                     SidebarOverlayManager.show(applicationContext, config, livePreview = true)
                 } else {
@@ -813,19 +953,25 @@ class SettingsActivity : Activity() {
         appearanceContainer.addView(TextView(this).apply {
             text = "Lado da tela"
             textSize = 14f
+            setTextColor(palette.textPrimary)
             setPadding(0, dp(4), 0, dp(2))
         })
         val radioGroup = RadioGroup(this).apply {
             orientation = RadioGroup.HORIZONTAL
         }
+        val radioTint = ColorStateList.valueOf(palette.accent)
         val rbLeft = RadioButton(this).apply {
             id = View.generateViewId()
             text = "Esquerda"
+            setTextColor(palette.textPrimary)
+            buttonTintList = radioTint
             isChecked = a.side == SidebarSide.LEFT
         }
         val rbRight = RadioButton(this).apply {
             id = View.generateViewId()
             text = "Direita"
+            setTextColor(palette.textPrimary)
+            buttonTintList = radioTint
             isChecked = a.side == SidebarSide.RIGHT
         }
         radioGroup.addView(rbLeft)
@@ -859,6 +1005,7 @@ class SettingsActivity : Activity() {
         appearanceContainer.addView(TextView(this).apply {
             text = "Cor de fundo (presets ou #RRGGBB)"
             textSize = 14f
+            setTextColor(palette.textPrimary)
             setPadding(0, dp(10), 0, dp(4))
         })
         val presets = listOf(
@@ -911,10 +1058,18 @@ class SettingsActivity : Activity() {
         hexInput = EditText(this).apply {
             setText(a.backgroundColorHex)
             hint = "#2B2D31"
+            styleEditText(this)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         val applyHexBtn = Button(this).apply {
             text = "Aplicar cor"
+            styleSecondaryButton(this)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                leftMargin = dp(8)
+            }
             setOnClickListener {
                 val normalized = ConfigRules.normalizeHexColor(hexInput.text.toString())
                 hexInput.setText(normalized)
@@ -943,6 +1098,7 @@ class SettingsActivity : Activity() {
         val gearSwitch = Switch(this).apply {
             text = "Mostrar ícone de engrenagem na sidebar"
             isChecked = a.showSettingsGear
+            styleSwitch(this)
             setPadding(0, dp(10), 0, dp(6))
             setOnCheckedChangeListener { _, checked ->
                 config = config.copy(appearance = config.appearance.copy(showSettingsGear = checked))
@@ -963,11 +1119,13 @@ class SettingsActivity : Activity() {
         val titleView = TextView(this).apply {
             text = "$label: $currentValue$unit"
             textSize = 14f
+            setTextColor(palette.textPrimary)
             setPadding(0, dp(8), 0, dp(2))
         }
         val seekBar = SeekBar(this).apply {
             this.max = max - min
             progress = (currentValue - min).coerceIn(0, max - min)
+            styleSeekBar(this)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                     val value = min + progress
@@ -1106,6 +1264,7 @@ class SettingsActivity : Activity() {
         return TextView(this).apply {
             text = title
             textSize = 16f
+            setTextColor(palette.accent)
             setTypeface(null, Typeface.BOLD)
             setPadding(0, dp(20), 0, dp(6))
         }

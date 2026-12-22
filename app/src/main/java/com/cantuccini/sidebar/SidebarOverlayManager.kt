@@ -219,18 +219,25 @@ object SidebarOverlayManager {
             Gravity.END
         }
 
-        val semBlurApplied = if (appearance.blurRadiusPx > 0) {
-            applySamsungWindowBlur(root, appearance.blurRadiusPx, cornerRadiusPx)
-        } else {
-            false
+        val semBlurSupported = appearance.blurRadiusPx > 0 && isSamsungWindowBlurSupported()
+        val useFallbackBlur = appearance.blurRadiusPx > 0 && !semBlurSupported
+
+        if (semBlurSupported) {
+            root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    applySamsungWindowBlur(v, appearance.blurRadiusPx, cornerRadiusPx)
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {}
+            })
         }
 
-        val useFallbackBlur = appearance.blurRadiusPx > 0 && !semBlurApplied
-
         val baseFlags = if (livePreview) {
+            // Non-focusable + non-touch-modal without WATCH_OUTSIDE_TOUCH:
+            // stays open while dragging sliders in Settings and keeps SemBlurInfo intact on One UI.
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
         } else {
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
@@ -472,6 +479,17 @@ object SidebarOverlayManager {
         }
 
         return context.getDrawable(R.drawable.ic_btn_shortcut)?.mutate()?.apply { setTint(monoTint) }
+    }
+
+    private fun isSamsungWindowBlurSupported(): Boolean {
+        return try {
+            Class.forName("android.view.SemBlurInfo\$Builder")
+            val semBlurInfoClass = Class.forName("android.view.SemBlurInfo")
+            View::class.java.getMethod("semSetBlurInfo", semBlurInfoClass)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun applySamsungWindowBlur(view: View, radiusPx: Int, cornerRadiusPx: Float): Boolean {
