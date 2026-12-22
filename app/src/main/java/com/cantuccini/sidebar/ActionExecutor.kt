@@ -71,7 +71,7 @@ object ActionExecutor {
                 // Try next fallback
             }
         }
-        toast(context, "Não foi possível abrir o Assistente padrão.")
+        toast(context, context.getString(R.string.err_assistant))
         return false
     }
 
@@ -96,9 +96,9 @@ object ActionExecutor {
             }
         }
         val msg = if (lastError is SecurityException) {
-            "AI Select bloqueado por permissão do sistema (SecurityException)."
+            context.getString(R.string.err_ai_select_blocked)
         } else {
-            "AI Select não encontrado neste aparelho."
+            context.getString(R.string.err_ai_select_missing)
         }
         toast(context, msg)
         return false
@@ -108,7 +108,7 @@ object ActionExecutor {
         if (packageName.isNullOrBlank()) return false
         val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            toast(context, "App não encontrado: $packageName")
+            toast(context, context.getString(R.string.err_app_not_found, packageName))
             return false
         }
         // Only FLAG_ACTIVITY_NEW_TASK: avoids duplicate tasks in Recents (MULTIPLE_TASK)
@@ -154,7 +154,7 @@ object ActionExecutor {
         if (packageName.isNullOrBlank()) return false
         val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            toast(context, "App não encontrado: $packageName")
+            toast(context, context.getString(R.string.err_app_not_found, packageName))
             return false
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -162,7 +162,7 @@ object ActionExecutor {
             context.startActivity(launchIntent)
             true
         } catch (_: Exception) {
-            toast(context, "Falha ao abrir app.")
+            toast(context, context.getString(R.string.err_app_open_failed))
             false
         }
     }
@@ -177,10 +177,10 @@ object ActionExecutor {
             context.startActivity(intent)
             true
         } catch (e: SecurityException) {
-            toast(context, "Activity protegida/não exportada.")
+            toast(context, context.getString(R.string.err_activity_protected))
             false
         } catch (_: Exception) {
-            toast(context, "Não foi possível abrir esta Activity.")
+            toast(context, context.getString(R.string.err_activity_open_failed))
             false
         }
     }
@@ -197,7 +197,7 @@ object ActionExecutor {
             context.startActivity(intent)
             true
         } catch (_: Exception) {
-            toast(context, "Não foi possível abrir o atalho.")
+            toast(context, context.getString(R.string.err_shortcut_open_failed))
             false
         }
     }

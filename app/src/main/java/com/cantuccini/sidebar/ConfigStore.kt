@@ -9,11 +9,11 @@ object ConfigStore {
 
     fun load(context: Context): SidebarConfig {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val raw = prefs.getString(KEY_CONFIG_JSON, null) ?: return defaultInitialConfig()
+        val raw = prefs.getString(KEY_CONFIG_JSON, null) ?: return defaultInitialConfig(context)
         return try {
             ConfigSerializer.fromJson(raw)
         } catch (_: Exception) {
-            defaultInitialConfig()
+            defaultInitialConfig(context)
         }
     }
 
@@ -35,14 +35,14 @@ object ConfigStore {
         prefs.edit().putBoolean(KEY_INITIALIZED, true).apply()
     }
 
-    fun defaultInitialConfig(): SidebarConfig {
+    fun defaultInitialConfig(context: Context): SidebarConfig {
         val base = mutableListOf(
-            SidebarButton(type = ButtonType.ASSISTANT, label = "Aplicativo de Assistência"),
+            SidebarButton(type = ButtonType.ASSISTANT, label = context.getString(R.string.type_assistant)),
             SidebarButton(type = ButtonType.AI_SELECT, label = "AI Select")
         )
         if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
-            base.add(SidebarButton(type = ButtonType.QUICK_SETTINGS, label = "Painel Rápido"))
-            base.add(SidebarButton(type = ButtonType.NOTIFICATIONS, label = "Notificações"))
+            base.add(SidebarButton(type = ButtonType.QUICK_SETTINGS, label = context.getString(R.string.type_quick_settings)))
+            base.add(SidebarButton(type = ButtonType.NOTIFICATIONS, label = context.getString(R.string.type_notifications)))
         }
         return SidebarConfig(
             buttons = base,

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cantuccini Sidebar</string>
+    <string name="settings_title">Impostazioni Cantuccini</string>
+    <string name="shortcut_settings_short">Impostazioni</string>
+    <string name="shortcut_settings_long">Apri impostazioni di Cantuccini</string>
+
+    <string name="section_permissions">Permessi</string>
+    <string name="section_buttons">Pulsanti barra laterale</string>
+    <string name="section_appearance">Aspetto</string>
+    <string name="section_backup">Backup locale (JSON)</string>
+
+    <string name="perm_overlay_ok">Sovrapposizione: Attiva</string>
+    <string name="perm_overlay_pending">Sovrapposizione: Richiesta</string>
+    <string name="perm_overlay_cd">Configura sovrapposizione</string>
+    <string name="perm_a11y_ok">Accessibilità: Attiva</string>
+    <string name="perm_a11y_inactive">Accessibilità: Inattiva (Impostazioni rapide e Notifiche)</string>
+    <string name="perm_a11y_cd">Configura accessibilità</string>
+    <string name="perm_dialog_title">Permesso di sovrapposizione richiesto</string>
+    <string name="perm_dialog_message">Cantuccini Sidebar richiede il permesso "Mostra sopra altre app" per visualizzare la barra fluttuante. Tocca "Concedi permesso" per aprire direttamente le impostazioni.</string>
+    <string name="perm_dialog_grant">Concedi permesso</string>
+    <string name="perm_dialog_later">Non ora</string>
+    <string name="toast_grant_overlay_first">Concedi prima il permesso "Mostra sopra altre app".</string>
+    <string name="toast_overlay_manual">Apri Impostazioni &gt; App &gt; Cantuccini &gt; Mostra sopra altre app.</string>
+    <string name="toast_a11y_open_failed">Impossibile aprire le impostazioni di accessibilità.</string>
+
+    <string name="btn_add">+ Aggiungi pulsante</string>
+    <string name="buttons_empty">Nessun pulsante configurato.</string>
+    <string name="dialog_add_button">Aggiungi pulsante</string>
+    <string name="dialog_edit_button">Modifica pulsante</string>
+    <string name="hint_button_name">Nome pulsante</string>
+    <string name="action_save">Salva</string>
+    <string name="action_test">Prova</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="already_added_suffix">(già aggiunto)</string>
+    <string name="toast_unique_button">Questo pulsante è unico ed è già presente nella barra.</string>
+
+    <string name="type_assistant">App di assistenza</string>
+    <string name="type_ai_select">AI Select (One UI)</string>
+    <string name="type_app_popup">Finestra pop-up</string>
+    <string name="type_app_normal">App normale</string>
+    <string name="type_activity">Activity</string>
+    <string name="type_shortcut">Scorciatoia</string>
+    <string name="type_quick_settings">Impostazioni rapide</string>
+    <string name="type_notifications">Notifiche</string>
+
+    <string name="menu_type_assistant">1. App di assistenza</string>
+    <string name="menu_type_ai_select">2. AI Select (One UI)</string>
+    <string name="menu_type_app_popup">3. App in finestra pop-up</string>
+    <string name="menu_type_app_normal">4. App normale</string>
+    <string name="menu_type_activity">5. Activity di un\'app</string>
+    <string name="menu_type_shortcut">6. Scorciatoia esistente / URI</string>
+    <string name="menu_type_quick_settings">7. Pannello impostazioni rapide</string>
+    <string name="menu_type_notifications">8. Pannello notifiche</string>
+
+    <string name="picker_app_activity">Scegli app (Activity)</string>
+    <string name="picker_app_popup">Scegli app (Finestra pop-up)</string>
+    <string name="picker_app_normal">Scegli app</string>
+    <string name="picker_activities_title">Activity esportate: %1$s</string>
+    <string name="toast_no_exported_activities">Nessuna Activity esportata trovata in %1$s.</string>
+    <string name="dialog_confirm_activity">Conferma Activity</string>
+    <string name="dialog_add_shortcut">Aggiungi scorciatoia</string>
+    <string name="shortcut_opt_provider">Scegli scorciatoia da un\'app (ACTION_CREATE_SHORTCUT)</string>
+    <string name="shortcut_opt_manual">Inserisci URI / Intent manuale</string>
+    <string name="picker_shortcut_provider">Scegli provider di scorciatoie</string>
+    <string name="toast_no_shortcut_providers">Nessun provider trovato. Usa una URI/Intent manuale.</string>
+    <string name="toast_shortcut_provider_failed">Impossibile aprire questo provider di scorciatoie.</string>
+    <string name="dialog_manual_shortcut">Scorciatoia manuale (URI / Intent)</string>
+    <string name="hint_shortcut_name">Nome pulsante (es. Il mio sito)</string>
+    <string name="hint_shortcut_uri">URI o intent:#Intent;… (es. https://…)</string>
+    <string name="toast_enter_valid_uri">Inserisci una URI valida.</string>
+    <string name="toast_invalid_shortcut">L\'app non ha restituito una scorciatoia valida.</string>
+    <string name="toast_shortcut_added">Scorciatoia "%1$s" aggiunta!</string>
+    <string name="hint_search">Cerca…</string>
+    <string name="search_truncated">Visualizzati %1$d di %2$d — digita per filtrare.</string>
+
+    <string name="toggle_live_preview">Anteprima dal vivo durante la modifica</string>
+    <string name="label_side">Lato dello schermo</string>
+    <string name="side_left">Sinistra</string>
+    <string name="side_right">Destra</string>
+    <string name="slider_vertical_pos">Posizione verticale</string>
+    <string name="slider_max_height">Altezza massima</string>
+    <string name="slider_icon_size">Dimensione icone</string>
+    <string name="slider_anim_duration">Durata animazione</string>
+    <string name="label_bg_color">Colore di sfondo (predefiniti o #RRGGBB)</string>
+    <string name="preset_graphite">Grafite</string>
+    <string name="preset_charcoal">Carbone</string>
+    <string name="preset_slate">Ardesia</string>
+    <string name="preset_mist">Nebbia</string>
+    <string name="preset_black">Nero</string>
+    <string name="btn_apply_color">Applica</string>
+    <string name="slider_opacity">Opacità sfondo</string>
+    <string name="slider_blur">Intensità sfocatura</string>
+    <string name="slider_noise">Intensità grana</string>
+    <string name="toggle_settings_gear">Mostra ingranaggio impostazioni nella barra</string>
+
+    <string name="btn_export_json">Esporta JSON</string>
+    <string name="btn_import_json">Importa JSON</string>
+    <string name="toast_export_ok">Backup esportato con successo!</string>
+    <string name="toast_export_error">Errore durante l\'esportazione JSON.</string>
+    <string name="toast_import_ok">Backup importato con successo!</string>
+    <string name="toast_import_invalid">File JSON non valido.</string>
+
+    <string name="err_assistant">Impossibile aprire l\'app di assistenza.</string>
+    <string name="err_ai_select_blocked">AI Select bloccato da un permesso di sistema (SecurityException).</string>
+    <string name="err_ai_select_missing">AI Select non trovato su questo dispositivo.</string>
+    <string name="err_app_not_found">App non trovata: %1$s</string>
+    <string name="err_app_open_failed">Impossibile aprire l\'app.</string>
+    <string name="err_activity_protected">Activity protetta o non esportata.</string>
+    <string name="err_activity_open_failed">Impossibile aprire questa Activity.</string>
+    <string name="err_shortcut_open_failed">Impossibile aprire questa scorciatoia.</string>
+</resources>

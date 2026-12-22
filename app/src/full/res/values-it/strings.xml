@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_label">Cantuccini Sidebar (Full)</string>
+    <string name="accessibility_service_description">Usato solo per aprire le Impostazioni rapide e il Pannello notifiche quando tocchi quei pulsanti. Non legge né raccoglie mai i contenuti dello schermo.</string>
+    <string name="toast_enable_a11y">Attiva "Cantuccini Sidebar (Full)" in Accessibilità.</string>
+</resources>

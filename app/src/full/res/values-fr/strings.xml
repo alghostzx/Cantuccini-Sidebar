@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_label">Cantuccini Sidebar (Full)</string>
+    <string name="accessibility_service_description">Utilisé uniquement pour ouvrir les Paramètres rapides et le Volet des notifications lorsque vous appuyez sur ces boutons. Ne lit ni ne collecte jamais le contenu de l\'écran.</string>
+    <string name="toast_enable_a11y">Activez « Cantuccini Sidebar (Full) » dans Accessibilité.</string>
+</resources>

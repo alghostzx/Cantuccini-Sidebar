@@ -242,7 +242,7 @@ class SettingsActivity : Activity() {
 
         // Header
         root.addView(TextView(this).apply {
-            text = "Cantuccini Sidebar"
+            text = getString(R.string.app_name)
             textSize = 24f
             setTextColor(palette.textPrimary)
             setTypeface(null, Typeface.BOLD)
@@ -250,7 +250,7 @@ class SettingsActivity : Activity() {
         })
 
         // Section 1: Permissions (left status text + right graphic configure button)
-        root.addView(sectionHeader("Permissões"))
+        root.addView(sectionHeader(getString(R.string.section_permissions)))
         overlayStatusText = TextView(this).apply {
             textSize = 14f
             setTextColor(palette.textPrimary)
@@ -258,7 +258,7 @@ class SettingsActivity : Activity() {
         root.addView(
             createPermissionRow(
                 statusView = overlayStatusText,
-                contentDesc = "Configurar Sobreposição"
+                contentDesc = getString(R.string.perm_overlay_cd)
             ) { openOverlayPermissionSettings() }
         )
 
@@ -270,25 +270,25 @@ class SettingsActivity : Activity() {
             root.addView(
                 createPermissionRow(
                     statusView = accessibilityStatusText!!,
-                    contentDesc = "Configurar Acessibilidade"
+                    contentDesc = getString(R.string.perm_a11y_cd)
                 ) {
                     try {
                         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     } catch (_: Exception) {
-                        toast("Não foi possível abrir Configurações de Acessibilidade.")
+                        toast(getString(R.string.toast_a11y_open_failed))
                     }
                 }
             )
         }
 
         // Section 2: Buttons
-        root.addView(sectionHeader("Botões da Sidebar"))
+        root.addView(sectionHeader(getString(R.string.section_buttons)))
         buttonsListContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
         root.addView(buttonsListContainer)
         root.addView(Button(this).apply {
-            text = "+ Adicionar Botão"
+            text = getString(R.string.btn_add)
             stylePrimaryButton(this)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -300,19 +300,19 @@ class SettingsActivity : Activity() {
         })
 
         // Section 3: Appearance
-        root.addView(sectionHeader("Aparência"))
+        root.addView(sectionHeader(getString(R.string.section_appearance)))
         appearanceContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
         root.addView(appearanceContainer)
 
         // Section 4: Local JSON Backup
-        root.addView(sectionHeader("Backup Local (JSON)"))
+        root.addView(sectionHeader(getString(R.string.section_backup)))
         val backupRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
         backupRow.addView(Button(this).apply {
-            text = "Exportar JSON"
+            text = getString(R.string.btn_export_json)
             styleSecondaryButton(this)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 rightMargin = dp(6)
@@ -320,7 +320,7 @@ class SettingsActivity : Activity() {
             setOnClickListener { launchExportJson() }
         })
         backupRow.addView(Button(this).apply {
-            text = "Importar JSON"
+            text = getString(R.string.btn_import_json)
             styleSecondaryButton(this)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 leftMargin = dp(6)
@@ -359,16 +359,16 @@ class SettingsActivity : Activity() {
             overlayPromptDialog = null
         }
         overlayStatusText.text = if (overlayOk) {
-            "Sobreposição: Ativada"
+            getString(R.string.perm_overlay_ok)
         } else {
-            "Sobreposição: Pendente (necessária para exibir a barra)"
+            getString(R.string.perm_overlay_pending)
         }
         if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
             val a11yOk = EditionBridge.isAccessibilityRunning()
             accessibilityStatusText?.text = if (a11yOk) {
-                "Acessibilidade: Ativada"
+                getString(R.string.perm_a11y_ok)
             } else {
-                "Acessibilidade: Inativa (necessária apenas para Painel Rápido e Notificações)"
+                getString(R.string.perm_a11y_inactive)
             }
         }
     }
@@ -378,15 +378,12 @@ class SettingsActivity : Activity() {
         overlayPromptShown = true
         overlayPromptDialog?.dismiss()
         overlayPromptDialog = AlertDialog.Builder(this)
-            .setTitle("Permissão de sobreposição necessária")
-            .setMessage(
-                "O Cantuccini Sidebar precisa da permissão \"Exibir sobre outros apps\" " +
-                    "para exibir a barra flutuante. Toque em \"Conceder permissão\" para ir direto à tela de configuração."
-            )
-            .setPositiveButton("Conceder permissão") { _, _ ->
+            .setTitle(getString(R.string.perm_dialog_title))
+            .setMessage(getString(R.string.perm_dialog_message))
+            .setPositiveButton(getString(R.string.perm_dialog_grant)) { _, _ ->
                 openOverlayPermissionSettings()
             }
-            .setNegativeButton("Agora não", null)
+            .setNegativeButton(getString(R.string.perm_dialog_later), null)
             .show()
     }
 
@@ -398,7 +395,7 @@ class SettingsActivity : Activity() {
             )
             startActivity(intent)
         } catch (_: Exception) {
-            toast("Abra Configurações > Apps > Cantuccini > Exibir sobre outros apps.")
+            toast(getString(R.string.toast_overlay_manual))
         }
     }
 
@@ -472,7 +469,7 @@ class SettingsActivity : Activity() {
         buttonsListContainer.removeAllViews()
         if (config.buttons.isEmpty()) {
             buttonsListContainer.addView(TextView(this).apply {
-                text = "Nenhum botão configurado ainda."
+                text = getString(R.string.buttons_empty)
                 setTextColor(palette.textSecondary)
                 setPadding(0, dp(6), 0, dp(8))
             })
@@ -588,27 +585,27 @@ class SettingsActivity : Activity() {
 
     private fun buttonSubtitle(btn: SidebarButton): String {
         return when (btn.type) {
-            ButtonType.ASSISTANT -> "Aplicativo de Assistência"
-            ButtonType.AI_SELECT -> "AI Select (One UI)"
-            ButtonType.APP_POPUP -> "Modo janela • ${btn.packageName.orEmpty()}"
-            ButtonType.APP_NORMAL -> "App normal • ${btn.packageName.orEmpty()}"
-            ButtonType.ACTIVITY -> "Activity • ${btn.activityName?.substringAfterLast('.').orEmpty()}"
-            ButtonType.SHORTCUT -> "Atalho • ${btn.intentUri?.take(36).orEmpty()}"
-            ButtonType.QUICK_SETTINGS -> "Painel Rápido"
-            ButtonType.NOTIFICATIONS -> "Painel de Notificações"
+            ButtonType.ASSISTANT -> getString(R.string.type_assistant)
+            ButtonType.AI_SELECT -> getString(R.string.type_ai_select)
+            ButtonType.APP_POPUP -> "${getString(R.string.type_app_popup)} • ${btn.packageName.orEmpty()}"
+            ButtonType.APP_NORMAL -> "${getString(R.string.type_app_normal)} • ${btn.packageName.orEmpty()}"
+            ButtonType.ACTIVITY -> "${getString(R.string.type_activity)} • ${btn.activityName?.substringAfterLast('.').orEmpty()}"
+            ButtonType.SHORTCUT -> "${getString(R.string.type_shortcut)} • ${btn.intentUri?.take(36).orEmpty()}"
+            ButtonType.QUICK_SETTINGS -> getString(R.string.type_quick_settings)
+            ButtonType.NOTIFICATIONS -> getString(R.string.type_notifications)
         }
     }
 
     private fun showEditButtonDialog(index: Int, btn: SidebarButton) {
         val input = EditText(this).apply {
             setText(btn.label)
-            hint = "Nome do botão"
+            hint = getString(R.string.hint_button_name)
         }
         AlertDialog.Builder(this)
-            .setTitle("Editar botão")
+            .setTitle(getString(R.string.dialog_edit_button))
             .setMessage(buttonSubtitle(btn))
             .setView(input)
-            .setPositiveButton("Salvar") { _, _ ->
+            .setPositiveButton(getString(R.string.action_save)) { _, _ ->
                 val newLabel = input.text.toString().trim().ifBlank { btn.label }
                 val updated = config.buttons.toMutableList()
                 updated[index] = btn.copy(label = newLabel)
@@ -616,57 +613,58 @@ class SettingsActivity : Activity() {
                 saveAndRefreshPreview()
                 renderButtonsList()
             }
-            .setNeutralButton("Testar") { _, _ ->
+            .setNeutralButton(getString(R.string.action_test)) { _, _ ->
                 ActionExecutor.execute(this, btn)
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.action_cancel), null)
             .show()
     }
 
     private fun showAddButtonTypeDialog() {
         val allTypes = buildList {
-            add(ButtonType.ASSISTANT to "1. Aplicativo de Assistência")
-            add(ButtonType.AI_SELECT to "2. AI Select (One UI)")
-            add(ButtonType.APP_POPUP to "3. App em modo janela (pop-up)")
-            add(ButtonType.APP_NORMAL to "4. App normal")
-            add(ButtonType.ACTIVITY to "5. Activity de um app")
-            add(ButtonType.SHORTCUT to "6. Atalho existente / URI")
+            add(ButtonType.ASSISTANT to getString(R.string.menu_type_assistant))
+            add(ButtonType.AI_SELECT to getString(R.string.menu_type_ai_select))
+            add(ButtonType.APP_POPUP to getString(R.string.menu_type_app_popup))
+            add(ButtonType.APP_NORMAL to getString(R.string.menu_type_app_normal))
+            add(ButtonType.ACTIVITY to getString(R.string.menu_type_activity))
+            add(ButtonType.SHORTCUT to getString(R.string.menu_type_shortcut))
             if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
-                add(ButtonType.QUICK_SETTINGS to "7. Painel Rápido")
-                add(ButtonType.NOTIFICATIONS to "8. Painel de Notificações")
+                add(ButtonType.QUICK_SETTINGS to getString(R.string.menu_type_quick_settings))
+                add(ButtonType.NOTIFICATIONS to getString(R.string.menu_type_notifications))
             }
         }
 
+        val addedSuffix = getString(R.string.already_added_suffix)
         val displayLabels = allTypes.map { (type, title) ->
-            if (!ConfigRules.canAddButton(config.buttons, type)) "$title (já adicionado)" else title
+            if (!ConfigRules.canAddButton(config.buttons, type)) "$title $addedSuffix" else title
         }.toTypedArray()
 
         AlertDialog.Builder(this)
-            .setTitle("Adicionar botão")
+            .setTitle(getString(R.string.dialog_add_button))
             .setItems(displayLabels) { _, which ->
                 val (type, _) = allTypes[which]
                 if (!ConfigRules.canAddButton(config.buttons, type)) {
-                    toast("Este botão é único e já está na sidebar.")
+                    toast(getString(R.string.toast_unique_button))
                     return@setItems
                 }
                 when (type) {
-                    ButtonType.ASSISTANT -> addButton(SidebarButton(type = type, label = "Aplicativo de Assistência"))
+                    ButtonType.ASSISTANT -> addButton(SidebarButton(type = type, label = getString(R.string.type_assistant)))
                     ButtonType.AI_SELECT -> addButton(SidebarButton(type = type, label = "AI Select"))
-                    ButtonType.QUICK_SETTINGS -> addButton(SidebarButton(type = type, label = "Painel Rápido"))
-                    ButtonType.NOTIFICATIONS -> addButton(SidebarButton(type = type, label = "Notificações"))
+                    ButtonType.QUICK_SETTINGS -> addButton(SidebarButton(type = type, label = getString(R.string.type_quick_settings)))
+                    ButtonType.NOTIFICATIONS -> addButton(SidebarButton(type = type, label = getString(R.string.type_notifications)))
                     ButtonType.APP_POPUP -> showAppPickerDialog(forPopup = true, forActivity = false)
                     ButtonType.APP_NORMAL -> showAppPickerDialog(forPopup = false, forActivity = false)
                     ButtonType.ACTIVITY -> showAppPickerDialog(forPopup = false, forActivity = true)
                     ButtonType.SHORTCUT -> showShortcutChoiceDialog()
                 }
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.action_cancel), null)
             .show()
     }
 
     private fun addButton(btn: SidebarButton) {
         if (!ConfigRules.canAddButton(config.buttons, btn.type)) {
-            toast("Este botão é único e já existe.")
+            toast(getString(R.string.toast_unique_button))
             return
         }
         config = config.copy(buttons = config.buttons + btn)
@@ -697,9 +695,9 @@ class SettingsActivity : Activity() {
 
         showSearchableListDialog(
             title = when {
-                forActivity -> "Escolha o app (Activity)"
-                forPopup -> "Escolha o app (Modo janela)"
-                else -> "Escolha o app"
+                forActivity -> getString(R.string.picker_app_activity)
+                forPopup -> getString(R.string.picker_app_popup)
+                else -> getString(R.string.picker_app_normal)
             },
             items = apps,
             labelOf = { "${it.label}\n${it.packageName}" }
@@ -734,12 +732,12 @@ class SettingsActivity : Activity() {
         }
 
         if (activities.isEmpty()) {
-            toast("Nenhuma Activity exportada encontrada em $appLabel.")
+            toast(getString(R.string.toast_no_exported_activities, appLabel))
             return
         }
 
         showSearchableListDialog(
-            title = "Activities exportadas: $appLabel",
+            title = getString(R.string.picker_activities_title, appLabel),
             items = activities,
             labelOf = { it.removePrefix(packageName).ifBlank { it } }
         ) { activityName ->
@@ -751,24 +749,24 @@ class SettingsActivity : Activity() {
                 activityName = activityName
             )
             AlertDialog.Builder(this)
-                .setTitle("Confirmar Activity")
+                .setTitle(getString(R.string.dialog_confirm_activity))
                 .setMessage("$packageName\n$activityName")
-                .setPositiveButton("Salvar") { _, _ -> addButton(candidate) }
-                .setNeutralButton("Testar") { _, _ ->
+                .setPositiveButton(getString(R.string.action_save)) { _, _ -> addButton(candidate) }
+                .setNeutralButton(getString(R.string.action_test)) { _, _ ->
                     ActionExecutor.launchActivity(this, packageName, activityName)
                 }
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(getString(R.string.action_cancel), null)
                 .show()
         }
     }
 
     private fun showShortcutChoiceDialog() {
         val options = arrayOf(
-            "Escolher atalho de um app (ACTION_CREATE_SHORTCUT)",
-            "Inserir URI / Intent manual"
+            getString(R.string.shortcut_opt_provider),
+            getString(R.string.shortcut_opt_manual)
         )
         AlertDialog.Builder(this)
-            .setTitle("Adicionar Atalho")
+            .setTitle(getString(R.string.dialog_add_shortcut))
             .setItems(options) { _, which ->
                 if (which == 0) {
                     showCreateShortcutProviderPicker()
@@ -776,7 +774,7 @@ class SettingsActivity : Activity() {
                     showManualIntentDialog()
                 }
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.action_cancel), null)
             .show()
     }
 
@@ -787,13 +785,13 @@ class SettingsActivity : Activity() {
             .sortedBy { it.loadLabel(pm).toString().lowercase() }
 
         if (providers.isEmpty()) {
-            toast("Nenhum app provedor de atalhos encontrado. Use URI/Intent manual.")
+            toast(getString(R.string.toast_no_shortcut_providers))
             showManualIntentDialog()
             return
         }
 
         showSearchableListDialog(
-            title = "Escolher provedor de atalho",
+            title = getString(R.string.picker_shortcut_provider),
             items = providers,
             labelOf = { "${it.loadLabel(pm)}\n${it.activityInfo.packageName}" }
         ) { resolveInfo ->
@@ -804,7 +802,7 @@ class SettingsActivity : Activity() {
                 @Suppress("DEPRECATION")
                 startActivityForResult(createIntent, REQ_CREATE_SHORTCUT)
             } catch (_: Exception) {
-                toast("Não foi possível abrir este provedor de atalho.")
+                toast(getString(R.string.toast_shortcut_provider_failed))
             }
         }
     }
@@ -815,34 +813,34 @@ class SettingsActivity : Activity() {
             setPadding(dp(18), dp(12), dp(18), dp(4))
         }
         val labelEdit = EditText(this).apply {
-            hint = "Nome do botão (ex: Meu Site)"
+            hint = getString(R.string.hint_shortcut_name)
         }
         val uriEdit = EditText(this).apply {
-            hint = "URI ou intent:#Intent;... (ex: https://...)"
+            hint = getString(R.string.hint_shortcut_uri)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         }
         container.addView(labelEdit)
         container.addView(uriEdit)
 
         AlertDialog.Builder(this)
-            .setTitle("Atalho manual (URI / Intent)")
+            .setTitle(getString(R.string.dialog_manual_shortcut))
             .setView(container)
-            .setPositiveButton("Salvar") { _, _ ->
+            .setPositiveButton(getString(R.string.action_save)) { _, _ ->
                 val uri = uriEdit.text.toString().trim()
                 if (uri.isBlank()) {
-                    toast("Informe uma URI válida.")
+                    toast(getString(R.string.toast_enter_valid_uri))
                     return@setPositiveButton
                 }
-                val label = labelEdit.text.toString().trim().ifBlank { "Atalho" }
+                val label = labelEdit.text.toString().trim().ifBlank { getString(R.string.type_shortcut) }
                 addButton(SidebarButton(type = ButtonType.SHORTCUT, label = label, intentUri = uri))
             }
-            .setNeutralButton("Testar") { _, _ ->
+            .setNeutralButton(getString(R.string.action_test)) { _, _ ->
                 val uri = uriEdit.text.toString().trim()
                 if (uri.isNotBlank()) {
                     ActionExecutor.launchShortcut(this, uri)
                 }
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.action_cancel), null)
             .show()
     }
 
@@ -858,7 +856,7 @@ class SettingsActivity : Activity() {
         }
 
         val searchInput = EditText(this).apply {
-            hint = "Buscar..."
+            hint = getString(R.string.hint_search)
         }
         dialogLayout.addView(searchInput)
 
@@ -877,7 +875,7 @@ class SettingsActivity : Activity() {
         val dialog = AlertDialog.Builder(this)
             .setTitle(title)
             .setView(dialogLayout)
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(getString(R.string.action_cancel), null)
             .create()
 
         fun populate(query: String) {
@@ -898,7 +896,7 @@ class SettingsActivity : Activity() {
             }
             if (filtered.size > shown.size) {
                 listContainer.addView(TextView(this).apply {
-                    text = "Mostrando ${shown.size} de ${filtered.size} — digite para filtrar."
+                    text = getString(R.string.search_truncated, shown.size, filtered.size)
                     textSize = 12f
                     alpha = 0.65f
                     setPadding(dp(8), dp(8), dp(8), dp(8))
@@ -926,14 +924,14 @@ class SettingsActivity : Activity() {
 
         // Live preview toggle: keeps sidebar open while adjusting sliders
         val previewToggle = Switch(this).apply {
-            text = "Pré-visualização ao vivo enquanto edita"
+            text = getString(R.string.toggle_live_preview)
             isChecked = livePreviewEnabled
             styleSwitch(this)
             setPadding(0, dp(4), 0, dp(10))
             setOnCheckedChangeListener { _, checked ->
                 if (checked && !Settings.canDrawOverlays(this@SettingsActivity)) {
                     isChecked = false
-                    toast("Conceda primeiro a permissão 'Exibir sobre outros apps'.")
+                    toast(getString(R.string.toast_grant_overlay_first))
                     openOverlayPermissionSettings()
                     return@setOnCheckedChangeListener
                 }
@@ -951,7 +949,7 @@ class SettingsActivity : Activity() {
 
         // Side selector
         appearanceContainer.addView(TextView(this).apply {
-            text = "Lado da tela"
+            text = getString(R.string.label_side)
             textSize = 14f
             setTextColor(palette.textPrimary)
             setPadding(0, dp(4), 0, dp(2))
@@ -962,14 +960,14 @@ class SettingsActivity : Activity() {
         val radioTint = ColorStateList.valueOf(palette.accent)
         val rbLeft = RadioButton(this).apply {
             id = View.generateViewId()
-            text = "Esquerda"
+            text = getString(R.string.side_left)
             setTextColor(palette.textPrimary)
             buttonTintList = radioTint
             isChecked = a.side == SidebarSide.LEFT
         }
         val rbRight = RadioButton(this).apply {
             id = View.generateViewId()
-            text = "Direita"
+            text = getString(R.string.side_right)
             setTextColor(palette.textPrimary)
             buttonTintList = radioTint
             isChecked = a.side == SidebarSide.RIGHT
@@ -984,36 +982,36 @@ class SettingsActivity : Activity() {
         appearanceContainer.addView(radioGroup)
 
         // Sliders
-        addSlider("Posição vertical", a.verticalPositionPercent, 0, 100, "%") { v ->
+        addSlider(getString(R.string.slider_vertical_pos), a.verticalPositionPercent, 0, 100, "%") { v ->
             config = config.copy(appearance = config.appearance.copy(verticalPositionPercent = v))
             saveAndRefreshPreview()
         }
-        addSlider("Altura máxima", a.maxHeightPercent, 25, 95, "%") { v ->
+        addSlider(getString(R.string.slider_max_height), a.maxHeightPercent, 25, 95, "%") { v ->
             config = config.copy(appearance = config.appearance.copy(maxHeightPercent = v))
             saveAndRefreshPreview()
         }
-        addSlider("Tamanho dos ícones", a.iconSizeDp, 24, 56, "dp") { v ->
+        addSlider(getString(R.string.slider_icon_size), a.iconSizeDp, 24, 56, "dp") { v ->
             config = config.copy(appearance = config.appearance.copy(iconSizeDp = v))
             saveAndRefreshPreview()
         }
-        addSlider("Duração da animação", a.animationDurationMs, 0, 800, "ms") { v ->
+        addSlider(getString(R.string.slider_anim_duration), a.animationDurationMs, 0, 800, "ms") { v ->
             config = config.copy(appearance = config.appearance.copy(animationDurationMs = v))
             saveAndRefreshPreview()
         }
 
         // Background color presets + hex
         appearanceContainer.addView(TextView(this).apply {
-            text = "Cor de fundo (presets ou #RRGGBB)"
+            text = getString(R.string.label_bg_color)
             textSize = 14f
             setTextColor(palette.textPrimary)
             setPadding(0, dp(10), 0, dp(4))
         })
         val presets = listOf(
-            "Grafite" to "#2B2D31",
-            "Carvão" to "#18191C",
-            "Ardósia" to "#3E434D",
-            "Neblina" to "#E8EAED",
-            "Preto" to "#0B0C0E"
+            getString(R.string.preset_graphite) to "#2B2D31",
+            getString(R.string.preset_charcoal) to "#18191C",
+            getString(R.string.preset_slate) to "#3E434D",
+            getString(R.string.preset_mist) to "#E8EAED",
+            getString(R.string.preset_black) to "#0B0C0E"
         )
         val presetsRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1062,7 +1060,7 @@ class SettingsActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         val applyHexBtn = Button(this).apply {
-            text = "Aplicar cor"
+            text = getString(R.string.btn_apply_color)
             styleSecondaryButton(this)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -1081,22 +1079,22 @@ class SettingsActivity : Activity() {
         hexRow.addView(applyHexBtn)
         appearanceContainer.addView(hexRow)
 
-        addSlider("Opacidade do fundo", a.backgroundOpacityPercent, 10, 100, "%") { v ->
+        addSlider(getString(R.string.slider_opacity), a.backgroundOpacityPercent, 10, 100, "%") { v ->
             config = config.copy(appearance = config.appearance.copy(backgroundOpacityPercent = v))
             saveAndRefreshPreview()
         }
-        addSlider("Intensidade do Blur", a.blurRadiusPx, 0, 120, "px") { v ->
+        addSlider(getString(R.string.slider_blur), a.blurRadiusPx, 0, 120, "px") { v ->
             config = config.copy(appearance = config.appearance.copy(blurRadiusPx = v))
             saveAndRefreshPreview()
         }
-        addSlider("Intensidade do Noise", a.noiseOpacityPercent, 0, 25, "%") { v ->
+        addSlider(getString(R.string.slider_noise), a.noiseOpacityPercent, 0, 25, "%") { v ->
             config = config.copy(appearance = config.appearance.copy(noiseOpacityPercent = v))
             saveAndRefreshPreview()
         }
 
         // Settings gear toggle
         val gearSwitch = Switch(this).apply {
-            text = "Mostrar ícone de engrenagem na sidebar"
+            text = getString(R.string.toggle_settings_gear)
             isChecked = a.showSettingsGear
             styleSwitch(this)
             setPadding(0, dp(10), 0, dp(6))
@@ -1177,11 +1175,11 @@ class SettingsActivity : Activity() {
     private fun handleShortcutResult(data: Intent) {
         val shortcutIntent = data.getParcelableExtra<Intent>(Intent.EXTRA_SHORTCUT_INTENT)
         if (shortcutIntent == null) {
-            toast("O app não retornou um atalho válido.")
+            toast(getString(R.string.toast_invalid_shortcut))
             return
         }
         val name = data.getStringExtra(Intent.EXTRA_SHORTCUT_NAME)?.trim().orEmpty()
-            .ifBlank { "Atalho" }
+            .ifBlank { getString(R.string.type_shortcut) }
         val intentUri = shortcutIntent.toUri(Intent.URI_INTENT_SCHEME)
 
         var iconBase64: String? = null
@@ -1213,7 +1211,7 @@ class SettingsActivity : Activity() {
                 iconBase64 = iconBase64
             )
         )
-        toast("Atalho '$name' adicionado!")
+        toast(getString(R.string.toast_shortcut_added, name))
     }
 
     private fun writeJsonToUri(uri: Uri) {
@@ -1221,9 +1219,9 @@ class SettingsActivity : Activity() {
             contentResolver.openOutputStream(uri)?.use { out ->
                 out.write(ConfigSerializer.toJson(config).toByteArray(Charsets.UTF_8))
             }
-            toast("Backup exportado com sucesso!")
+            toast(getString(R.string.toast_export_ok))
         } catch (_: Exception) {
-            toast("Erro ao exportar backup JSON.")
+            toast(getString(R.string.toast_export_error))
         }
     }
 
@@ -1236,9 +1234,9 @@ class SettingsActivity : Activity() {
             saveAndRefreshPreview()
             renderButtonsList()
             renderAppearanceControls()
-            toast("Backup importado com sucesso!")
+            toast(getString(R.string.toast_import_ok))
         } catch (_: Exception) {
-            toast("Arquivo JSON inválido.")
+            toast(getString(R.string.toast_import_invalid))
         }
     }
 

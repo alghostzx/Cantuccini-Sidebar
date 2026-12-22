@@ -3,7 +3,7 @@
     <shortcut
         android:shortcutId="open_settings"
         android:enabled="true"
-        android:icon="@drawable/ic_btn_settings"
+        android:icon="@drawable/ic_shortcut_settings"
         android:shortcutShortLabel="@string/shortcut_settings_short"
         android:shortcutLongLabel="@string/shortcut_settings_long">
         <intent

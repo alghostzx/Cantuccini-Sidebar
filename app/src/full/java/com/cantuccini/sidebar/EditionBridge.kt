@@ -26,7 +26,7 @@ object EditionBridge {
     private fun promptAccessibility(context: Context) {
         Toast.makeText(
             context.applicationContext,
-            "Ative 'Cantuccini Sidebar (Full)' em Acessibilidade.",
+            context.getString(R.string.toast_enable_a11y),
             Toast.LENGTH_SHORT
         ).show()
         try {

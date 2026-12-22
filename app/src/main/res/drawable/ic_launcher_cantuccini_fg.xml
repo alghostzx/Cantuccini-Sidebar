@@ -5,93 +5,93 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Soft drop shadow under saucer -->
+    <!-- Soft drop shadow under saucer (centered 1:1 composition with generous coffee margin) -->
     <path
         android:fillColor="#331A0B04"
-        android:pathData="M47,55.5m-25.5,0a25.5,25.5 0,1 1,51 0a25.5,25.5 0,1 1,-51 0" />
+        android:pathData="M55,55.5m-25.5,0a25.5,25.5 0,1 1,51 0a25.5,25.5 0,1 1,-51 0" />
 
-    <!-- Porcelain saucer (pires) - outer rim -->
+    <!-- Porcelain saucer (pires) centered at (54, 54), radius 25 -->
     <path
         android:fillColor="#F5EDE0"
-        android:pathData="M45.5,54m-25,0a25,25 0,1 1,50 0a25,25 0,1 1,-50 0" />
+        android:pathData="M54,54m-25,0a25,25 0,1 1,50 0a25,25 0,1 1,-50 0" />
 
     <!-- Saucer inner recessed ring -->
     <path
-        android:fillColor="#EAE0CE"
-        android:pathData="M45.5,54m-19,0a19,19 0,1 1,38 0a19,19 0,1 1,-38 0" />
+        android:fillColor="#E9DEC9"
+        android:pathData="M54,54m-19.2,0a19.2,19.2 0,1 1,38.4 0a19.2,19.2 0,1 1,-38.4 0" />
     <path
         android:fillColor="#F5EDE0"
-        android:pathData="M45.5,54m-17.8,0a17.8,17.8 0,1 1,35.6 0a17.8,17.8 0,1 1,-35.6 0" />
+        android:pathData="M54,54m-18.1,0a18.1,18.1 0,1 1,36.2 0a18.1,18.1 0,1 1,-36.2 0" />
 
-    <!-- Cup handle pointing LEFT -->
+    <!-- Cup handle pointing LEFT (resting inside saucer left rim) -->
     <path
-        android:fillColor="#331A0B04"
-        android:pathData="M24.5,51.8h7.5v6.2h-7.5c-1.7,0 -3.1,-1.4 -3.1,-3.1s1.4,-3.1 3.1,-3.1z" />
+        android:fillColor="#2E1A0B04"
+        android:pathData="M32.4,52.1h6.6v5.2h-6.6c-1.44,0 -2.6,-1.16 -2.6,-2.6s1.16,-2.6 2.6,-2.6z" />
     <path
         android:fillColor="#FFFBF4"
         android:strokeColor="#DDD0BC"
-        android:strokeWidth="0.9"
-        android:pathData="M24.2,51h7.8v6h-7.8c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3z" />
+        android:strokeWidth="0.85"
+        android:pathData="M32.2,51.4h6.8v5.2h-6.8c-1.44,0 -2.6,-1.16 -2.6,-2.6s1.16,-2.6 2.6,-2.6z" />
 
     <!-- Cup shadow on saucer -->
     <path
         android:fillColor="#2E1A0B04"
-        android:pathData="M46.6,55.2m-15.4,0a15.4,15.4 0,1 1,30.8 0a15.4,15.4 0,1 1,-30.8 0" />
+        android:pathData="M49.5,55m-13.2,0a13.2,13.2 0,1 1,26.4 0a13.2,13.2 0,1 1,-26.4 0" />
 
-    <!-- Espresso cup rim (top-down) -->
+    <!-- Espresso cup rim (top-down, centered slightly left at 48.5, 54) -->
     <path
         android:fillColor="#FFFBF4"
         android:strokeColor="#DFD2BE"
-        android:strokeWidth="1"
-        android:pathData="M45.5,54m-15.2,0a15.2,15.2 0,1 1,30.4 0a15.2,15.2 0,1 1,-30.4 0" />
+        android:strokeWidth="0.9"
+        android:pathData="M48.5,54m-13,0a13,13 0,1 1,26 0a13,13 0,1 1,-26 0" />
 
     <!-- Espresso crema ring -->
     <path
         android:fillColor="#7A4927"
-        android:pathData="M45.5,54m-12.4,0a12.4,12.4 0,1 1,24.8 0a12.4,12.4 0,1 1,-24.8 0" />
+        android:pathData="M48.5,54m-10.6,0a10.6,10.6 0,1 1,21.2 0a10.6,10.6 0,1 1,-21.2 0" />
 
     <!-- Dark espresso coffee -->
     <path
         android:fillColor="#361A0C"
-        android:pathData="M45.5,54m-11.2,0a11.2,11.2 0,1 1,22.4 0a11.2,11.2 0,1 1,-22.4 0" />
+        android:pathData="M48.5,54m-9.5,0a9.5,9.5 0,1 1,19 0a9.5,9.5 0,1 1,-19 0" />
 
     <!-- Subtle glossy coffee highlight arc -->
     <path
         android:strokeColor="#4D8A5836"
-        android:strokeWidth="1.5"
+        android:strokeWidth="1.3"
         android:strokeLineCap="round"
-        android:pathData="M37.5,50.5A8.5,8.5 0,0 1,45.5 45.5" />
+        android:pathData="M41.7,51A7.2,7.2 0,0 1,48.5 46.8" />
 
-    <!-- Vertical Cantuccini biscotti on the right side (echoing the vertical sidebar pill) -->
+    <!-- Vertical Cantuccini (~20% smaller) resting ON the saucer, nestled right next to the cup -->
     <!-- Drop shadow -->
     <path
-        android:fillColor="#44170903"
-        android:pathData="M78.5,35.5c3.87,0 7,3.13 7,7v25c0,3.87 -3.13,7 -7,7s-7,-3.13 -7,-7v-25c0,-3.87 3.13,-7 7,-7z" />
+        android:fillColor="#3A170903"
+        android:pathData="M68,40.2c2.93,0 5.3,2.37 5.3,5.3v19c0,2.93 -2.37,5.3 -5.3,5.3s-5.3,-2.37 -5.3,-5.3v-19c0,-2.93 2.37,-5.3 5.3,-5.3z" />
 
     <!-- Baked golden crust -->
     <path
         android:fillColor="#C47A36"
-        android:pathData="M77,34c3.87,0 7,3.13 7,7v26c0,3.87 -3.13,7 -7,7s-7,-3.13 -7,-7v-26c0,-3.87 3.13,-7 7,-7z" />
+        android:pathData="M67,39c2.93,0 5.3,2.37 5.3,5.3v19.4c0,2.93 -2.37,5.3 -5.3,5.3s-5.3,-2.37 -5.3,-5.3v-19.4c0,-2.93 2.37,-5.3 5.3,-5.3z" />
 
     <!-- Warm toasted crumb interior -->
     <path
         android:fillColor="#E5AB66"
-        android:pathData="M77,36.2c2.65,0 4.8,2.15 4.8,4.8v26c0,2.65 -2.15,4.8 -4.8,4.8s-4.8,-2.15 -4.8,-4.8v-26c0,-2.65 2.15,-4.8 4.8,-4.8z" />
+        android:pathData="M67,40.7c1.99,0 3.6,1.61 3.6,3.6v19.4c0,1.99 -1.61,3.6 -3.6,3.6s-3.6,-1.61 -3.6,-3.6v-19.4c0,-1.99 1.61,-3.6 3.6,-3.6z" />
 
-    <!-- Minimalist almond specks inside the vertical cantuccini -->
+    <!-- Minimalist almond specks -->
     <path
         android:fillColor="#F7EAD3"
-        android:pathData="M75.8,41.5m-1.6,0a1.6,2.4 0,1 1,3.2 0a1.6,2.4 0,1 1,-3.2 0" />
+        android:pathData="M66.1,44.8m-1.2,0a1.2,1.8 0,1 1,2.4 0a1.2,1.8 0,1 1,-2.4 0" />
     <path
         android:fillColor="#F7EAD3"
-        android:pathData="M78.6,48.5m-1.5,0a1.5,2.2 0,1 1,3 0a1.5,2.2 0,1 1,-3 0" />
+        android:pathData="M68.2,50.2m-1.15,0a1.15,1.7 0,1 1,2.3 0a1.15,1.7 0,1 1,-2.3 0" />
     <path
         android:fillColor="#C9833E"
-        android:pathData="M75.3,54.2m-1.2,0a1.2,1.6 0,1 1,2.4 0a1.2,1.6 0,1 1,-2.4 0" />
+        android:pathData="M65.8,54.4m-0.95,0a0.95,1.3 0,1 1,1.9 0a0.95,1.3 0,1 1,-1.9 0" />
     <path
         android:fillColor="#F7EAD3"
-        android:pathData="M78.3,59.5m-1.7,0a1.7,2.4 0,1 1,3.4 0a1.7,2.4 0,1 1,-3.4 0" />
+        android:pathData="M68,58.6m-1.25,0a1.25,1.8 0,1 1,2.5 0a1.25,1.8 0,1 1,-2.5 0" />
     <path
         android:fillColor="#F7EAD3"
-        android:pathData="M75.7,66.2m-1.5,0a1.5,2.1 0,1 1,3 0a1.5,2.1 0,1 1,-3 0" />
+        android:pathData="M66,63.5m-1.1,0a1.1,1.6 0,1 1,2.2 0a1.1,1.6 0,1 1,-2.2 0" />
 </vector>

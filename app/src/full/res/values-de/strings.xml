@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_label">Cantuccini Sidebar (Full)</string>
+    <string name="accessibility_service_description">Wird nur verwendet, um die Schnelleinstellungen und die Benachrichtigungsleiste zu öffnen, wenn du auf diese Schaltflächen tippst. Liest und sammelt niemals Bildschirminhalte.</string>
+    <string name="toast_enable_a11y">Aktiviere „Cantuccini Sidebar (Full)“ in den Bedienungshilfen.</string>
+</resources>

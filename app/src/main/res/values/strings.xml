@@ -1,7 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Cantuccini Sidebar</string>
-    <string name="settings_title">Cantuccini Configurações</string>
-    <string name="shortcut_settings_short">Configurações</string>
-    <string name="shortcut_settings_long">Abrir Configurações do Cantuccini</string>
+    <string name="settings_title">Cantuccini Settings</string>
+    <string name="shortcut_settings_short">Settings</string>
+    <string name="shortcut_settings_long">Open Cantuccini Settings</string>
+
+    <!-- Sections -->
+    <string name="section_permissions">Permissions</string>
+    <string name="section_buttons">Sidebar Buttons</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="section_backup">Local Backup (JSON)</string>
+
+    <!-- Permissions -->
+    <string name="perm_overlay_ok">Display over other apps: Enabled</string>
+    <string name="perm_overlay_pending">Display over other apps: Required</string>
+    <string name="perm_overlay_cd">Configure Overlay Permission</string>
+    <string name="perm_a11y_ok">Accessibility: Enabled</string>
+    <string name="perm_a11y_inactive">Accessibility: Inactive (Quick Settings &amp; Notifications)</string>
+    <string name="perm_a11y_cd">Configure Accessibility</string>
+    <string name="perm_dialog_title">Overlay permission required</string>
+    <string name="perm_dialog_message">Cantuccini Sidebar needs the "Display over other apps" permission to show the floating bar. Tap "Grant permission" to open the settings screen directly.</string>
+    <string name="perm_dialog_grant">Grant permission</string>
+    <string name="perm_dialog_later">Not now</string>
+    <string name="toast_grant_overlay_first">Please grant the "Display over other apps" permission first.</string>
+    <string name="toast_overlay_manual">Open Settings &gt; Apps &gt; Cantuccini &gt; Display over other apps.</string>
+    <string name="toast_a11y_open_failed">Could not open Accessibility Settings.</string>
+
+    <!-- Buttons -->
+    <string name="btn_add">+ Add Button</string>
+    <string name="buttons_empty">No buttons configured yet.</string>
+    <string name="dialog_add_button">Add button</string>
+    <string name="dialog_edit_button">Edit button</string>
+    <string name="hint_button_name">Button name</string>
+    <string name="action_save">Save</string>
+    <string name="action_test">Test</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="already_added_suffix">(already added)</string>
+    <string name="toast_unique_button">This button is unique and already in the sidebar.</string>
+
+    <!-- Button types -->
+    <string name="type_assistant">Assist App</string>
+    <string name="type_ai_select">AI Select (One UI)</string>
+    <string name="type_app_popup">Pop-up window</string>
+    <string name="type_app_normal">Normal app</string>
+    <string name="type_activity">Activity</string>
+    <string name="type_shortcut">Shortcut</string>
+    <string name="type_quick_settings">Quick Settings</string>
+    <string name="type_notifications">Notifications</string>
+
+    <string name="menu_type_assistant">1. Assist App</string>
+    <string name="menu_type_ai_select">2. AI Select (One UI)</string>
+    <string name="menu_type_app_popup">3. App in pop-up window</string>
+    <string name="menu_type_app_normal">4. Normal app</string>
+    <string name="menu_type_activity">5. App Activity</string>
+    <string name="menu_type_shortcut">6. Existing shortcut / URI</string>
+    <string name="menu_type_quick_settings">7. Quick Settings</string>
+    <string name="menu_type_notifications">8. Notification Shade</string>
+
+    <!-- Pickers -->
+    <string name="picker_app_activity">Choose app (Activity)</string>
+    <string name="picker_app_popup">Choose app (Pop-up window)</string>
+    <string name="picker_app_normal">Choose app</string>
+    <string name="picker_activities_title">Exported activities: %1$s</string>
+    <string name="toast_no_exported_activities">No exported Activities found in %1$s.</string>
+    <string name="dialog_confirm_activity">Confirm Activity</string>
+    <string name="dialog_add_shortcut">Add Shortcut</string>
+    <string name="shortcut_opt_provider">Pick app shortcut (ACTION_CREATE_SHORTCUT)</string>
+    <string name="shortcut_opt_manual">Enter manual URI / Intent</string>
+    <string name="picker_shortcut_provider">Choose shortcut provider</string>
+    <string name="toast_no_shortcut_providers">No shortcut providers found. Use a manual URI/Intent.</string>
+    <string name="toast_shortcut_provider_failed">Could not open this shortcut provider.</string>
+    <string name="dialog_manual_shortcut">Manual shortcut (URI / Intent)</string>
+    <string name="hint_shortcut_name">Button name (e.g. My Site)</string>
+    <string name="hint_shortcut_uri">URI or intent:#Intent;… (e.g. https://…)</string>
+    <string name="toast_enter_valid_uri">Enter a valid URI.</string>
+    <string name="toast_invalid_shortcut">The app did not return a valid shortcut.</string>
+    <string name="toast_shortcut_added">Shortcut "%1$s" added!</string>
+    <string name="hint_search">Search…</string>
+    <string name="search_truncated">Showing %1$d of %2$d — type to filter.</string>
+
+    <!-- Appearance -->
+    <string name="toggle_live_preview">Live preview while editing</string>
+    <string name="label_side">Screen side</string>
+    <string name="side_left">Left</string>
+    <string name="side_right">Right</string>
+    <string name="slider_vertical_pos">Vertical position</string>
+    <string name="slider_max_height">Max height</string>
+    <string name="slider_icon_size">Icon size</string>
+    <string name="slider_anim_duration">Animation duration</string>
+    <string name="label_bg_color">Background colour (presets or #RRGGBB)</string>
+    <string name="preset_graphite">Graphite</string>
+    <string name="preset_charcoal">Charcoal</string>
+    <string name="preset_slate">Slate</string>
+    <string name="preset_mist">Mist</string>
+    <string name="preset_black">Black</string>
+    <string name="btn_apply_color">Apply</string>
+    <string name="slider_opacity">Background opacity</string>
+    <string name="slider_blur">Blur intensity</string>
+    <string name="slider_noise">Noise intensity</string>
+    <string name="toggle_settings_gear">Show settings gear in sidebar</string>
+
+    <!-- Backup -->
+    <string name="btn_export_json">Export JSON</string>
+    <string name="btn_import_json">Import JSON</string>
+    <string name="toast_export_ok">Backup exported successfully!</string>
+    <string name="toast_export_error">Failed to export JSON backup.</string>
+    <string name="toast_import_ok">Backup imported successfully!</string>
+    <string name="toast_import_invalid">Invalid JSON file.</string>
+
+    <!-- Execution errors -->
+    <string name="err_assistant">Could not open the default Assist App.</string>
+    <string name="err_ai_select_blocked">AI Select blocked by system permission (SecurityException).</string>
+    <string name="err_ai_select_missing">AI Select not found on this device.</string>
+    <string name="err_app_not_found">App not found: %1$s</string>
+    <string name="err_app_open_failed">Failed to open app.</string>
+    <string name="err_activity_protected">Protected or non-exported Activity.</string>
+    <string name="err_activity_open_failed">Could not open this Activity.</string>
+    <string name="err_shortcut_open_failed">Could not open this shortcut.</string>
 </resources>
