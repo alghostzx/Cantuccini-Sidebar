@@ -5,9 +5,14 @@ import android.animation.AnimatorListenerAdapter
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Handler
@@ -99,6 +104,8 @@ object SidebarOverlayManager {
         val root = SidebarRootFrame(
             context = appCtx,
             side = appearance.side,
+            cornerRadiusPx = cornerRadiusPx,
+            noiseOpacityPercent = appearance.noiseOpacityPercent,
             onDismissRequested = { hide() }
         ).apply {
             background = pillDrawable
@@ -461,6 +468,8 @@ object SidebarOverlayManager {
     private class SidebarRootFrame(
         context: Context,
         private val side: SidebarSide,
+        private val cornerRadiusPx: Float,
+        private val noiseOpacityPercent: Int,
         private val onDismissRequested: () -> Unit
     ) : FrameLayout(context) {
 
@@ -468,6 +477,25 @@ object SidebarOverlayManager {
         private var downRawX = 0f
         private var downRawY = 0f
         private var draggingHorizontal = false
+        private val noiseRect = RectF()
+        private val noisePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            shader = BitmapShader(
+                BlurPillDrawable.getNoiseTile(),
+                Shader.TileMode.REPEAT,
+                Shader.TileMode.REPEAT
+            )
+            alpha = ((noiseOpacityPercent.coerceIn(0, 25) * 255) / 100).coerceIn(0, 255)
+        }
+
+        override fun dispatchDraw(canvas: Canvas) {
+            // Draw grain noise above SemBlurInfo's background blur and below child icons
+            if (noiseOpacityPercent > 0 && width > 0 && height > 0) {
+                noiseRect.set(0f, 0f, width.toFloat(), height.toFloat())
+                canvas.drawRoundRect(noiseRect, cornerRadiusPx, cornerRadiusPx, noisePaint)
+            }
+            super.dispatchDraw(canvas)
+        }
 
         override fun dispatchKeyEvent(event: KeyEvent): Boolean {
             if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {

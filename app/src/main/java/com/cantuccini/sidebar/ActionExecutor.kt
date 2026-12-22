@@ -37,16 +37,9 @@ object ActionExecutor {
     private fun launchAssistant(context: Context): Boolean {
         val pm = context.packageManager
         val candidates = listOf(
-            // Digital Assistant / Gemini floating overlay
-            Intent("android.intent.action.VOICE_ASSIST").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            // Direct Gemini overlay activity inside Google app
-            Intent().apply {
-                component = ComponentName(
-                    "com.google.android.googlequicksearchbox",
-                    "com.google.android.apps.search.assistant.surfaces.voice.robin.main.MainActivity"
-                )
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
+            // Samsung One UI native AI Assist gateway -> opens Gemini directly
+            Intent("com.samsung.android.intent.action.AI_ASSIST")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             // Fallback: Gemini standalone entry activity if installed
             pm.getLaunchIntentForPackage("com.google.android.apps.bard")
                 ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

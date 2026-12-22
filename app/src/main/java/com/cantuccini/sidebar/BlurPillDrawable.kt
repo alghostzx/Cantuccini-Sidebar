@@ -50,11 +50,7 @@ class BlurPillDrawable(
     override fun draw(canvas: Canvas) {
         val b = bounds
         rect.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
-
         canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, fillPaint)
-        if (noiseOpacityPercent > 0) {
-            canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, noisePaint)
-        }
     }
 
     override fun getOutline(outline: Outline) {
@@ -78,15 +74,16 @@ class BlurPillDrawable(
         @Volatile
         private var cachedNoiseBitmap: Bitmap? = null
 
-        private fun getNoiseTile(): Bitmap {
+        fun getNoiseTile(): Bitmap {
             cachedNoiseBitmap?.let { return it }
             synchronized(this) {
                 cachedNoiseBitmap?.let { return it }
-                val size = 96
+                val size = 128
                 val pixels = IntArray(size * size)
                 val rng = Random(0xC4A7CC1L) // deterministic fine film grain
                 for (i in pixels.indices) {
-                    val v = rng.nextInt(256)
+                    // High-contrast monochrome grain so subtle opacity reads cleanly over live blur
+                    val v = if (rng.nextBoolean()) 235 + rng.nextInt(21) else rng.nextInt(32)
                     pixels[i] = Color.argb(255, v, v, v)
                 }
                 val bmp = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
