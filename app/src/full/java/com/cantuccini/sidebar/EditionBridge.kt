@@ -23,11 +23,6 @@ object EditionBridge {
         return false
     }
 
-    fun triggerAssistantOverlay(context: Context): Boolean {
-        if (!CantucciniAccessibilityService.isRunning()) return false
-        return CantucciniAccessibilityService.triggerAssistantOverlay()
-    }
-
     private fun promptAccessibility(context: Context) {
         Toast.makeText(
             context.applicationContext,

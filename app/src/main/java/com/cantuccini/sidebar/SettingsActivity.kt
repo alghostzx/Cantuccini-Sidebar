@@ -136,7 +136,7 @@ class SettingsActivity : Activity() {
             }
             root.addView(accessibilityStatusText)
             root.addView(Button(this).apply {
-                text = "Configurar Acessibilidade (Overlay Gemini / Painéis)"
+                text = "Configurar Acessibilidade (Painel Rápido / Notificações)"
                 setOnClickListener {
                     try {
                         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -221,7 +221,7 @@ class SettingsActivity : Activity() {
             accessibilityStatusText?.text = if (a11yOk) {
                 "Acessibilidade: Ativada"
             } else {
-                "Acessibilidade: Inativa (overlay do Assistente, Painel Rápido e Notificações)"
+                "Acessibilidade: Inativa (necessária apenas para Painel Rápido e Notificações)"
             }
         }
     }

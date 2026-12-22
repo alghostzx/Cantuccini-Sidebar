@@ -37,11 +37,19 @@ object ActionExecutor {
     }
 
     private fun launchAssistant(context: Context): Boolean {
-        // In 'full' edition, try AccessibilityService overlay trigger (VoiceInteractionSession) first
-        if (EditionBridge.triggerAssistantOverlay(context)) {
-            return true
+        // Launch transparent foreground trampoline to call official Activity.showAssist(Bundle)
+        return try {
+            val intent = Intent(context, AssistTrampolineActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            }
+            context.startActivity(intent)
+            true
+        } catch (_: Exception) {
+            launchAssistantFallback(context)
         }
+    }
 
+    fun launchAssistantFallback(context: Context): Boolean {
         val pm = context.packageManager
         val candidates = listOf(
             // Samsung One UI native AI Assist gateway -> opens Gemini directly

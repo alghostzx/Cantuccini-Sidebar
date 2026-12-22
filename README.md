@@ -10,8 +10,8 @@ Cada release publica dois APKs assinados com a mesma chave:
 
 | Edição | APK | Instalação | Recursos extras |
 |---|---|---|---|
-| **`safe`** *(recomendado para Obtainium)* | `Cantuccini-Sidebar-safe-vX.Y.Z.apk` | Livre via **Obtainium** ou navegador (sem bloqueio de Proteção contra Fraudes do Play Protect) | Sem `AccessibilityService`. Inclui os 6 botões padrão (Assistente/Gemini, AI Select, App em modo janela, App normal, Activity exportada, Atalho/URI). |
-| **`full`** *(com Acessibilidade)* | `Cantuccini-Sidebar-full-vX.Y.Z.apk` | Via **`adb install`** (a Proteção contra Fraudes do Play Protect bloqueia sideload via navegador de APKs com `BIND_ACCESSIBILITY_SERVICE`) | Adiciona `CantucciniAccessibilityService` para **Painel Rápido**, **Painel de Notificações** e disparo de overlay do Assistente (`VoiceInteractionSession` / gesto diagonal). |
+| **`safe`** *(recomendado para Obtainium)* | `Cantuccini-Sidebar-safe-vX.Y.Z.apk` | Livre via **Obtainium** ou navegador (sem bloqueio de Proteção contra Fraudes do Play Protect) | Sem `AccessibilityService`. Inclui os 6 botões padrão (overlay do Assistente/Gemini via `Activity.showAssist()`, AI Select, App em modo janela, App normal, Activity exportada, Atalho/URI). |
+| **`full`** *(com Acessibilidade)* | `Cantuccini-Sidebar-full-vX.Y.Z.apk` | Via **`adb install`** (a Proteção contra Fraudes do Play Protect bloqueia sideload via navegador de APKs com `BIND_ACCESSIBILITY_SERVICE`) | Tudo do `safe` + `CantucciniAccessibilityService` para **Painel Rápido** e **Painel de Notificações**. |
 
 ### Instalação via Obtainium (`safe`)
 
@@ -25,8 +25,12 @@ Cada release publica dois APKs assinados com a mesma chave:
 ### Instalação via `adb` (`full`)
 
 ```bash
-adb install Cantuccini-Sidebar-full-v0.2.0.apk
+adb install Cantuccini-Sidebar-full-v0.2.1.apk
+# No Android 15+/One UI, libere configurações restritas para ativar a Acessibilidade:
+adb shell appops set com.cantuccini.sidebar ACCESS_RESTRICTED_SETTINGS allow
 ```
+
+*(Alternativamente, libere pelo celular em `Configurações → Aplicativos → Cantuccini Sidebar → ⋮ → Permitir configurações restritas`.)*
 
 Depois, abra as Configurações do Cantuccini e ative **Sobreposição** e **Acessibilidade (`Cantuccini Sidebar (Full)`)**.
 

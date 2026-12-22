@@ -11,6 +11,4 @@ object EditionBridge {
     fun openQuickSettings(context: Context): Boolean = false
 
     fun openNotifications(context: Context): Boolean = false
-
-    fun triggerAssistantOverlay(context: Context): Boolean = false
 }

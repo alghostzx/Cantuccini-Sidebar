@@ -31,6 +31,16 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- Transparent trampoline that invokes official Activity.showAssist() for Gemini overlay -->
+        <activity
+            android:name=".AssistTrampolineActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Cantuccini.Trampoline" />
+
         <!-- Minimal native Settings UI -->
         <activity
             android:name=".SettingsActivity"
