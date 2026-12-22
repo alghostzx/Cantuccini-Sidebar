@@ -49,14 +49,12 @@ class BlurPillDrawable(
 
     override fun draw(canvas: Canvas) {
         val b = bounds
-        val inset = borderPaint.strokeWidth / 2f
-        rect.set(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset)
+        rect.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
 
         canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, fillPaint)
         if (noiseOpacityPercent > 0) {
             canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, noisePaint)
         }
-        canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, borderPaint)
     }
 
     override fun getOutline(outline: Outline) {
@@ -97,4 +95,46 @@ class BlurPillDrawable(
             }
         }
     }
+}
+
+/**
+ * Draws the subtle 1dp glassmorphic border on the View's foreground layer so it
+ * remains crisp above Samsung One UI's SemBlurInfo window blur surface.
+ */
+class PillBorderDrawable(
+    private val cornerRadiusPx: Float,
+    isLightSurface: Boolean,
+    density: Float
+) : Drawable() {
+
+    private val rect = RectF()
+    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f * density
+        color = if (isLightSurface) {
+            Color.argb(64, 0, 0, 0)
+        } else {
+            Color.argb(76, 255, 255, 255)
+        }
+    }
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        val inset = borderPaint.strokeWidth / 2f
+        rect.set(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset)
+        canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, borderPaint)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        borderPaint.alpha = alpha
+        invalidateSelf()
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        borderPaint.colorFilter = colorFilter
+        invalidateSelf()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }

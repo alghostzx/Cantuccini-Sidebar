@@ -35,12 +35,27 @@ object ActionExecutor {
     }
 
     private fun launchAssistant(context: Context): Boolean {
+        val pm = context.packageManager
         val candidates = listOf(
-            Intent(Intent.ACTION_VOICE_COMMAND).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            // Digital Assistant / Gemini floating overlay
             Intent("android.intent.action.VOICE_ASSIST").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            // Direct Gemini overlay activity inside Google app
+            Intent().apply {
+                component = ComponentName(
+                    "com.google.android.googlequicksearchbox",
+                    "com.google.android.apps.search.assistant.surfaces.voice.robin.main.MainActivity"
+                )
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+            // Fallback: Gemini standalone entry activity if installed
+            pm.getLaunchIntentForPackage("com.google.android.apps.bard")
+                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            // Final fallback: generic assist intent
             Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        ).filterNotNull()
+
         for (intent in candidates) {
+            if (intent.resolveActivity(pm) == null) continue
             try {
                 context.startActivity(intent)
                 return true
@@ -88,11 +103,9 @@ object ActionExecutor {
             toast(context, "App não encontrado: $packageName")
             return false
         }
-        launchIntent.addFlags(
-            Intent.FLAG_ACTIVITY_NEW_TASK or
-                Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or
-                Intent.FLAG_ACTIVITY_MULTIPLE_TASK
-        )
+        // Only FLAG_ACTIVITY_NEW_TASK: avoids duplicate tasks in Recents (MULTIPLE_TASK)
+        // and avoids split-screen when launched from SettingsActivity (LAUNCH_ADJACENT).
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         val bounds = computeDefaultPopupBounds(context)
         val options = ActivityOptions.makeBasic()

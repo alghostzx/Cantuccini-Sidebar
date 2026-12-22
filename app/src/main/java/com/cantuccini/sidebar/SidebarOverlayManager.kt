@@ -90,12 +90,19 @@ object SidebarOverlayManager {
             density = density
         )
 
+        val pillBorderDrawable = PillBorderDrawable(
+            cornerRadiusPx = cornerRadiusPx,
+            isLightSurface = isLight,
+            density = density
+        )
+
         val root = SidebarRootFrame(
             context = appCtx,
             side = appearance.side,
             onDismissRequested = { hide() }
         ).apply {
             background = pillDrawable
+            foreground = pillBorderDrawable
             clipToOutline = true
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
