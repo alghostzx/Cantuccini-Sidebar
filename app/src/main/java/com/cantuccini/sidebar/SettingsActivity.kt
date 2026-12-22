@@ -21,6 +21,7 @@ import android.util.Base64
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -42,6 +43,8 @@ class SettingsActivity : Activity() {
     private lateinit var hexInput: EditText
 
     private var density: Float = 1f
+    private var overlayPromptShown: Boolean = false
+    private var overlayPromptDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +59,13 @@ class SettingsActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refreshPermissionStatus()
+        checkAndPromptOverlayPermission()
+    }
+
+    override fun onDestroy() {
+        overlayPromptDialog?.dismiss()
+        overlayPromptDialog = null
+        super.onDestroy()
     }
 
     private fun buildUi() {
@@ -63,9 +73,24 @@ class SettingsActivity : Activity() {
             isFillViewport = true
         }
 
+        val baseHorizontalPad = dp(16)
+        val baseTopPad = dp(16)
+        val baseBottomPad = dp(36)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(20), dp(16), dp(36))
+            setPadding(baseHorizontalPad, baseTopPad, baseHorizontalPad, baseBottomPad)
+        }
+        scroll.setOnApplyWindowInsetsListener { _, insets ->
+            val bars = insets.getInsets(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+            )
+            root.setPadding(
+                baseHorizontalPad + bars.left,
+                baseTopPad + bars.top,
+                baseHorizontalPad + bars.right,
+                baseBottomPad + bars.bottom
+            )
+            insets
         }
 
         // Header
@@ -115,7 +140,7 @@ class SettingsActivity : Activity() {
         })
 
         // Section 3: Appearance
-        root.addView(sectionHeader("Aparência (Blur my Shell)"))
+        root.addView(sectionHeader("Aparência"))
         appearanceContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
@@ -148,11 +173,33 @@ class SettingsActivity : Activity() {
 
     private fun refreshPermissionStatus() {
         val overlayOk = Settings.canDrawOverlays(this)
+        if (overlayOk) {
+            overlayPromptShown = false
+            overlayPromptDialog?.dismiss()
+            overlayPromptDialog = null
+        }
         overlayStatusText.text = if (overlayOk) {
             "Sobreposição: Ativada"
         } else {
             "Sobreposição: Pendente (necessária para exibir a barra)"
         }
+    }
+
+    private fun checkAndPromptOverlayPermission() {
+        if (Settings.canDrawOverlays(this) || overlayPromptShown) return
+        overlayPromptShown = true
+        overlayPromptDialog?.dismiss()
+        overlayPromptDialog = AlertDialog.Builder(this)
+            .setTitle("Permissão de sobreposição necessária")
+            .setMessage(
+                "O Cantuccini Sidebar precisa da permissão \"Exibir sobre outros apps\" " +
+                    "para exibir a barra flutuante. Toque em \"Conceder permissão\" para ir direto à tela de configuração."
+            )
+            .setPositiveButton("Conceder permissão") { _, _ ->
+                openOverlayPermissionSettings()
+            }
+            .setNegativeButton("Agora não", null)
+            .show()
     }
 
     private fun openOverlayPermissionSettings() {

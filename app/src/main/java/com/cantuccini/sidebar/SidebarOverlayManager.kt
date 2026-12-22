@@ -192,20 +192,29 @@ object SidebarOverlayManager {
             Gravity.END
         }
 
+        val semBlurApplied = if (appearance.blurRadiusPx > 0) {
+            applySamsungWindowBlur(root, appearance.blurRadiusPx, cornerRadiusPx)
+        } else {
+            false
+        }
+
+        val useFallbackBlur = appearance.blurRadiusPx > 0 && !semBlurApplied
+
         val params = WindowManager.LayoutParams(
             pillWidthPx,
             actualHeightPx,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
-                if (appearance.blurRadiusPx > 0) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0,
+                if (useFallbackBlur) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0,
             PixelFormat.TRANSLUCENT
         ).apply {
             this.gravity = gravity
             x = edgeMarginPx
             y = posY
-            if (appearance.blurRadiusPx > 0) {
+            if (useFallbackBlur) {
                 blurBehindRadius = appearance.blurRadiusPx
             }
             windowAnimations = 0
@@ -422,6 +431,24 @@ object SidebarOverlayManager {
         return context.getDrawable(R.drawable.ic_btn_shortcut)?.mutate()?.apply { setTint(monoTint) }
     }
 
+    private fun applySamsungWindowBlur(view: View, radiusPx: Int, cornerRadiusPx: Float): Boolean {
+        return try {
+            val builderClass = Class.forName("android.view.SemBlurInfo\$Builder")
+            val semBlurInfoClass = Class.forName("android.view.SemBlurInfo")
+            // BLUR_MODE_WINDOW = 0 (real-time blur of content behind this overlay view)
+            val builder = builderClass.getConstructor(Int::class.javaPrimitiveType).newInstance(0)
+            builderClass.getMethod("setRadius", Int::class.javaPrimitiveType)
+                .invoke(builder, radiusPx.coerceIn(1, 250))
+            builderClass.getMethod("setBackgroundCornerRadius", Float::class.javaPrimitiveType)
+                .invoke(builder, cornerRadiusPx)
+            val blurInfo = builderClass.getMethod("build").invoke(builder)
+            View::class.java.getMethod("semSetBlurInfo", semBlurInfoClass).invoke(view, blurInfo)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private fun dp(value: Int, density: Float): Int = (value * density + 0.5f).toInt()
 
     private class SidebarRootFrame(
@@ -443,8 +470,22 @@ object SidebarOverlayManager {
             return super.dispatchKeyEvent(event)
         }
 
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+            if (ev.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+                onDismissRequested()
+                return true
+            }
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+                if (ev.x < 0f || ev.x > width || ev.y < 0f || ev.y > height) {
+                    onDismissRequested()
+                    return true
+                }
+            }
+            return super.dispatchTouchEvent(ev)
+        }
+
         override fun onTouchEvent(event: MotionEvent): Boolean {
-            if (event.action == MotionEvent.ACTION_OUTSIDE) {
+            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
                 onDismissRequested()
                 return true
             }

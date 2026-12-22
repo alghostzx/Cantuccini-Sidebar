@@ -9,6 +9,8 @@
     </style>
 
     <style name="Theme.Cantuccini.Settings" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement">false</item>
     </style>
 </resources>
