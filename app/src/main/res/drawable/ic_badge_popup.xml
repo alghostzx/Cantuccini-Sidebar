@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="14dp"
+    android:height="14dp"
+    android:viewportWidth="14"
+    android:viewportHeight="14">
+    <!-- Small floating window badge for pop-up mode apps -->
+    <path
+        android:fillColor="#E6222428"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeWidth="1"
+        android:pathData="M3,1h8a2,2 0 0,1 2,2v8a2,2 0 0,1 -2,2H3a2,2 0 0,1 -2,-2V3a2,2 0 0,1 2,-2z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3.5,3.5h7v1.8h-7z" />
+    <path
+        android:fillColor="#CCFFFFFF"
+        android:pathData="M4.5,6.8h5v3.2h-5z" />
+</vector>

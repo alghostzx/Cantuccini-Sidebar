@@ -1,0 +1,49 @@
+package com.cantuccini.sidebar
+
+import android.content.Context
+
+object ConfigStore {
+    private const val PREFS_NAME = "cantuccini_sidebar_prefs"
+    private const val KEY_CONFIG_JSON = "config_json"
+    private const val KEY_INITIALIZED = "initialized"
+
+    fun load(context: Context): SidebarConfig {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_CONFIG_JSON, null) ?: return defaultInitialConfig()
+        return try {
+            ConfigSerializer.fromJson(raw)
+        } catch (_: Exception) {
+            defaultInitialConfig()
+        }
+    }
+
+    fun save(context: Context, config: SidebarConfig) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString(KEY_CONFIG_JSON, ConfigSerializer.toJson(config))
+            .putBoolean(KEY_INITIALIZED, true)
+            .apply()
+    }
+
+    fun isFirstRun(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return !prefs.getBoolean(KEY_INITIALIZED, false)
+    }
+
+    fun markInitialized(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(KEY_INITIALIZED, true).apply()
+    }
+
+    fun defaultInitialConfig(): SidebarConfig {
+        return SidebarConfig(
+            buttons = listOf(
+                SidebarButton(type = ButtonType.ASSISTANT, label = "Assistente"),
+                SidebarButton(type = ButtonType.AI_SELECT, label = "AI Select"),
+                SidebarButton(type = ButtonType.QUICK_SETTINGS, label = "Painel Rápido"),
+                SidebarButton(type = ButtonType.NOTIFICATIONS, label = "Notificações")
+            ),
+            appearance = AppearanceConfig()
+        )
+    }
+}

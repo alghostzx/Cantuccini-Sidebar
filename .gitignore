@@ -1,0 +1,23 @@
+# Keystore symlink and directory (never commit secrets)
+keystore
+keystore/
+*.jks
+*.keystore
+keystore.properties
+
+# Gradle & Android build artifacts
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+
+# IDE & OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

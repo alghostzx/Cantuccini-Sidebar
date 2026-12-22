@@ -1,0 +1,508 @@
+package com.cantuccini.sidebar
+
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.content.Context
+import android.content.Intent
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Outline
+import android.graphics.PixelFormat
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.util.Base64
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.ViewOutlineProvider
+import android.view.WindowManager
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import kotlin.math.abs
+
+object SidebarOverlayManager {
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var activeRoot: SidebarRootFrame? = null
+    private var activeWindowManager: WindowManager? = null
+    private var activeAppearance: AppearanceConfig = AppearanceConfig()
+    private var isAnimatingOut = false
+
+    fun isVisible(): Boolean = activeRoot != null
+
+    fun toggle(context: Context) {
+        if (isVisible()) {
+            hide()
+        } else {
+            show(context)
+        }
+    }
+
+    fun show(context: Context, overrideConfig: SidebarConfig? = null) {
+        val appCtx = context.applicationContext
+        if (!Settings.canDrawOverlays(appCtx)) return
+
+        // If already visible, remove immediately before re-showing (e.g., live preview refresh)
+        removeImmediately()
+
+        val config = overrideConfig ?: ConfigStore.load(appCtx)
+        val appearance = ConfigRules.clampAppearance(config.appearance)
+        activeAppearance = appearance
+
+        val wm = appCtx.getSystemService(WindowManager::class.java)
+        val metrics = wm.currentWindowMetrics
+        val screenBounds = metrics.bounds
+        val density = appCtx.resources.displayMetrics.density
+
+        val iconPx = dp(appearance.iconSizeDp, density)
+        val itemPadPx = dp(8, density)
+        val buttonSlotPx = iconPx + itemPadPx * 2
+        val horizontalPadPx = dp(6, density)
+        val pillWidthPx = buttonSlotPx + horizontalPadPx * 2
+        val cornerRadiusPx = pillWidthPx / 2f
+        val edgeMarginPx = dp(8, density)
+        val maxHeightPx = ((screenBounds.height() * appearance.maxHeightPercent) / 100f).toInt()
+            .coerceAtLeast(buttonSlotPx + dp(16, density))
+
+        val rgb = ConfigRules.parseRgbColor(appearance.backgroundColorHex)
+        val isLight = ConfigRules.isLightColor(rgb)
+        val monoTint = if (isLight) Color.argb(230, 24, 26, 30) else Color.argb(240, 255, 255, 255)
+        val fillArgb = ConfigRules.argbWithOpacityPercent(
+            appearance.backgroundColorHex,
+            appearance.backgroundOpacityPercent
+        )
+
+        val pillDrawable = BlurPillDrawable(
+            cornerRadiusPx = cornerRadiusPx,
+            fillArgb = fillArgb,
+            noiseOpacityPercent = appearance.noiseOpacityPercent,
+            isLightSurface = isLight,
+            density = density
+        )
+
+        val root = SidebarRootFrame(
+            context = appCtx,
+            side = appearance.side,
+            onDismissRequested = { hide() }
+        ).apply {
+            background = pillDrawable
+            clipToOutline = true
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, cornerRadiusPx)
+                }
+            }
+            isFocusableInTouchMode = true
+        }
+
+        val column = LinearLayout(appCtx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(horizontalPadPx, dp(8, density), horizontalPadPx, dp(8, density))
+        }
+
+        for (button in config.buttons) {
+            val btnView = createButtonView(
+                context = appCtx,
+                button = button,
+                iconPx = iconPx,
+                slotPx = buttonSlotPx,
+                monoTint = monoTint,
+                density = density
+            ) {
+                onButtonClicked(appCtx, button)
+            }
+            column.addView(btnView)
+        }
+
+        if (appearance.showSettingsGear) {
+            if (config.buttons.isNotEmpty()) {
+                val divider = View(appCtx).apply {
+                    setBackgroundColor(
+                        if (isLight) Color.argb(40, 0, 0, 0) else Color.argb(48, 255, 255, 255)
+                    )
+                    layoutParams = LinearLayout.LayoutParams(
+                        (iconPx * 0.65f).toInt(),
+                        dp(1, density).coerceAtLeast(1)
+                    ).apply {
+                        topMargin = dp(4, density)
+                        bottomMargin = dp(4, density)
+                    }
+                }
+                column.addView(divider)
+            }
+            val gearBtn = createGearView(
+                context = appCtx,
+                iconPx = (iconPx * 0.72f).toInt(),
+                slotPx = buttonSlotPx,
+                monoTint = monoTint
+            ) {
+                hide {
+                    val intent = Intent(appCtx, SettingsActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    appCtx.startActivity(intent)
+                }
+            }
+            column.addView(gearBtn)
+        }
+
+        val scrollView = ScrollView(appCtx).apply {
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(
+                column,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+
+        // Measure desired height so we can clamp to maxHeightPx and position cleanly
+        val widthSpec = View.MeasureSpec.makeMeasureSpec(pillWidthPx, View.MeasureSpec.EXACTLY)
+        val heightSpec = View.MeasureSpec.makeMeasureSpec(maxHeightPx, View.MeasureSpec.AT_MOST)
+        scrollView.measure(widthSpec, heightSpec)
+        val actualHeightPx = scrollView.measuredHeight.coerceAtMost(maxHeightPx)
+            .coerceAtLeast(buttonSlotPx + dp(16, density))
+
+        root.addView(
+            scrollView,
+            FrameLayout.LayoutParams(pillWidthPx, actualHeightPx)
+        )
+
+        val safeTopMargin = dp(24, density)
+        val safeBottomMargin = dp(24, density)
+        val usableRange = (screenBounds.height() - actualHeightPx - safeTopMargin - safeBottomMargin)
+            .coerceAtLeast(0)
+        val posY = safeTopMargin + ((usableRange * appearance.verticalPositionPercent) / 100f).toInt()
+
+        val gravity = Gravity.TOP or if (appearance.side == SidebarSide.LEFT) {
+            Gravity.START
+        } else {
+            Gravity.END
+        }
+
+        val params = WindowManager.LayoutParams(
+            pillWidthPx,
+            actualHeightPx,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
+                if (appearance.blurRadiusPx > 0) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            this.gravity = gravity
+            x = edgeMarginPx
+            y = posY
+            if (appearance.blurRadiusPx > 0) {
+                blurBehindRadius = appearance.blurRadiusPx
+            }
+            windowAnimations = 0
+        }
+
+        // Start off-screen for slide-in animation
+        val offscreenOffset = (pillWidthPx + edgeMarginPx + dp(16, density)).toFloat() *
+            if (appearance.side == SidebarSide.LEFT) -1f else 1f
+        root.translationX = offscreenOffset
+        root.alpha = 0.2f
+
+        try {
+            wm.addView(root, params)
+            activeRoot = root
+            activeWindowManager = wm
+            isAnimatingOut = false
+            root.requestFocus()
+
+            val duration = appearance.animationDurationMs.toLong()
+            if (duration <= 0L) {
+                root.translationX = 0f
+                root.alpha = 1f
+            } else {
+                root.animate()
+                    .translationX(0f)
+                    .alpha(1f)
+                    .setDuration(duration)
+                    .setInterpolator(DecelerateInterpolator(1.8f))
+                    .start()
+            }
+        } catch (_: Exception) {
+            activeRoot = null
+            activeWindowManager = null
+        }
+    }
+
+    private fun onButtonClicked(context: Context, button: SidebarButton) {
+        if (ActionExecutor.needsPreCloseDelay(button.type)) {
+            // Remove overlay immediately so it never appears in Gemini / AI Select screenshots
+            removeImmediately()
+            mainHandler.postDelayed({
+                ActionExecutor.execute(context, button)
+            }, 70L)
+        } else {
+            hide()
+            ActionExecutor.execute(context, button)
+        }
+    }
+
+    fun hide(onHidden: (() -> Unit)? = null) {
+        val root = activeRoot
+        val wm = activeWindowManager
+        if (root == null || wm == null) {
+            onHidden?.invoke()
+            return
+        }
+        if (isAnimatingOut) return
+        isAnimatingOut = true
+
+        val duration = (activeAppearance.animationDurationMs * 0.85f).toLong()
+        val offscreenOffset = (root.width.coerceAtLeast(120) + 48).toFloat() *
+            if (activeAppearance.side == SidebarSide.LEFT) -1f else 1f
+
+        if (duration <= 0L) {
+            removeImmediately()
+            onHidden?.invoke()
+            return
+        }
+
+        root.animate().cancel()
+        root.animate()
+            .translationX(offscreenOffset)
+            .alpha(0f)
+            .setDuration(duration)
+            .setInterpolator(AccelerateInterpolator(1.5f))
+            .setListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    removeImmediately()
+                    onHidden?.invoke()
+                }
+            })
+            .start()
+    }
+
+    fun removeImmediately() {
+        val root = activeRoot
+        val wm = activeWindowManager
+        activeRoot = null
+        activeWindowManager = null
+        isAnimatingOut = false
+        if (root != null && wm != null) {
+            root.animate().cancel()
+            try {
+                wm.removeViewImmediate(root)
+            } catch (_: Exception) {
+                try {
+                    wm.removeView(root)
+                } catch (_: Exception) {
+                }
+            }
+        }
+    }
+
+    private fun createButtonView(
+        context: Context,
+        button: SidebarButton,
+        iconPx: Int,
+        slotPx: Int,
+        monoTint: Int,
+        density: Float,
+        onClick: () -> Unit
+    ): View {
+        val container = FrameLayout(context).apply {
+            layoutParams = LinearLayout.LayoutParams(slotPx, slotPx).apply {
+                topMargin = dp(2, density)
+                bottomMargin = dp(2, density)
+            }
+            isClickable = true
+            isFocusable = true
+            contentDescription = button.label
+            val outValue = TypedValue()
+            if (context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, outValue, true)) {
+                setBackgroundResource(outValue.resourceId)
+            }
+            setOnClickListener { onClick() }
+        }
+
+        val iconView = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            val drawable = resolveButtonIcon(context, button, monoTint)
+            setImageDrawable(drawable)
+        }
+        container.addView(
+            iconView,
+            FrameLayout.LayoutParams(iconPx, iconPx, Gravity.CENTER)
+        )
+
+        if (button.type == ButtonType.APP_POPUP) {
+            val badgeSize = dp(13, density)
+            val badge = ImageView(context).apply {
+                setImageResource(R.drawable.ic_badge_popup)
+            }
+            container.addView(
+                badge,
+                FrameLayout.LayoutParams(badgeSize, badgeSize, Gravity.BOTTOM or Gravity.END).apply {
+                    rightMargin = dp(4, density)
+                    bottomMargin = dp(4, density)
+                }
+            )
+        }
+
+        return container
+    }
+
+    private fun createGearView(
+        context: Context,
+        iconPx: Int,
+        slotPx: Int,
+        monoTint: Int,
+        onClick: () -> Unit
+    ): View {
+        val container = FrameLayout(context).apply {
+            layoutParams = LinearLayout.LayoutParams(slotPx, slotPx)
+            isClickable = true
+            isFocusable = true
+            contentDescription = context.getString(R.string.shortcut_settings_short)
+            setOnClickListener { onClick() }
+        }
+        val icon = ImageView(context).apply {
+            val d = context.getDrawable(R.drawable.ic_btn_settings)?.mutate()
+            d?.setTint(monoTint)
+            setImageDrawable(d)
+            alpha = 0.85f
+        }
+        container.addView(icon, FrameLayout.LayoutParams(iconPx, iconPx, Gravity.CENTER))
+        return container
+    }
+
+    private fun resolveButtonIcon(context: Context, button: SidebarButton, monoTint: Int): Drawable? {
+        // Custom captured shortcut icon
+        if (!button.iconBase64.isNullOrBlank()) {
+            try {
+                val bytes = Base64.decode(button.iconBase64, Base64.DEFAULT)
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bmp != null) return BitmapDrawable(context.resources, bmp)
+            } catch (_: Exception) {
+            }
+        }
+
+        // System / built-in monochrome icons
+        val builtInRes = when (button.type) {
+            ButtonType.ASSISTANT -> R.drawable.ic_btn_assistant
+            ButtonType.AI_SELECT -> R.drawable.ic_btn_ai_select
+            ButtonType.QUICK_SETTINGS -> R.drawable.ic_btn_quick_settings
+            ButtonType.NOTIFICATIONS -> R.drawable.ic_btn_notifications
+            ButtonType.SHORTCUT -> R.drawable.ic_btn_shortcut
+            else -> null
+        }
+        if (builtInRes != null) {
+            return context.getDrawable(builtInRes)?.mutate()?.apply { setTint(monoTint) }
+        }
+
+        // App or Activity icon
+        val pkg = button.packageName
+        if (!pkg.isNullOrBlank()) {
+            try {
+                if (button.type == ButtonType.ACTIVITY && !button.activityName.isNullOrBlank()) {
+                    val cn = android.content.ComponentName(pkg, button.activityName)
+                    return context.packageManager.getActivityIcon(cn)
+                }
+                return context.packageManager.getApplicationIcon(pkg)
+            } catch (_: Exception) {
+            }
+        }
+
+        return context.getDrawable(R.drawable.ic_btn_shortcut)?.mutate()?.apply { setTint(monoTint) }
+    }
+
+    private fun dp(value: Int, density: Float): Int = (value * density + 0.5f).toInt()
+
+    private class SidebarRootFrame(
+        context: Context,
+        private val side: SidebarSide,
+        private val onDismissRequested: () -> Unit
+    ) : FrameLayout(context) {
+
+        private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+        private var downRawX = 0f
+        private var downRawY = 0f
+        private var draggingHorizontal = false
+
+        override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+                onDismissRequested()
+                return true
+            }
+            return super.dispatchKeyEvent(event)
+        }
+
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            if (event.action == MotionEvent.ACTION_OUTSIDE) {
+                onDismissRequested()
+                return true
+            }
+            return handleSwipeEvent(event) || super.onTouchEvent(event)
+        }
+
+        override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = ev.rawX
+                    downRawY = ev.rawY
+                    draggingHorizontal = false
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = ev.rawX - downRawX
+                    val dy = ev.rawY - downRawY
+                    if (abs(dx) > touchSlop && abs(dx) > abs(dy) * 1.2f) {
+                        val towardEdge = (side == SidebarSide.RIGHT && dx > 0) ||
+                            (side == SidebarSide.LEFT && dx < 0)
+                        if (towardEdge) {
+                            draggingHorizontal = true
+                            return true
+                        }
+                    }
+                }
+            }
+            return super.onInterceptTouchEvent(ev)
+        }
+
+        private fun handleSwipeEvent(ev: MotionEvent): Boolean {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_MOVE -> {
+                    if (draggingHorizontal) {
+                        val dx = ev.rawX - downRawX
+                        val clampedDx = if (side == SidebarSide.RIGHT) {
+                            dx.coerceAtLeast(0f)
+                        } else {
+                            dx.coerceAtMost(0f)
+                        }
+                        translationX = clampedDx
+                        return true
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (draggingHorizontal) {
+                        draggingHorizontal = false
+                        if (abs(translationX) > width * 0.35f) {
+                            onDismissRequested()
+                        } else {
+                            animate().translationX(0f).setDuration(120).start()
+                        }
+                        return true
+                    }
+                }
+            }
+            return false
+        }
+    }
+}

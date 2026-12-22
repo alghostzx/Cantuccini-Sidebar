@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Dark slate squircle background -->
+    <path
+        android:fillColor="#26282C"
+        android:pathData="M12,4h24c4.42,0 8,3.58 8,8v24c0,4.42 -3.58,8 -8,8H12c-4.42,0 -8,-3.58 -8,-8V12c0,-4.42 3.58,-8 8,-8z" />
+    <!-- Frosted floating pill on the right side -->
+    <path
+        android:fillColor="#66FFFFFF"
+        android:strokeColor="#99FFFFFF"
+        android:strokeWidth="1.2"
+        android:pathData="M32,10h3c2.21,0 4,1.79 4,4v20c0,2.21 -1.79,4 -4,4h-3c-2.21,0 -4,-1.79 -4,-4V14c0,-2.21 1.79,-4 4,-4z" />
+    <!-- Minimalist dots inside the pill -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33.5,16.5m-1.8,0a1.8,1.8 0,1 1,3.6 0a1.8,1.8 0,1 1,-3.6 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33.5,24m-1.8,0a1.8,1.8 0,1 1,3.6 0a1.8,1.8 0,1 1,-3.6 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33.5,31.5m-1.8,0a1.8,1.8 0,1 1,3.6 0a1.8,1.8 0,1 1,-3.6 0" />
+    <!-- Subtle slide indicator lines -->
+    <path
+        android:strokeColor="#88FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M13,20h9M13,24h6M13,28h9" />
+</vector>
