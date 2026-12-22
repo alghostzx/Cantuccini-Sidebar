@@ -37,7 +37,6 @@ class SettingsActivity : Activity() {
 
     private lateinit var config: SidebarConfig
     private lateinit var overlayStatusText: TextView
-    private lateinit var accessibilityStatusText: TextView
     private lateinit var buttonsListContainer: LinearLayout
     private lateinit var appearanceContainer: LinearLayout
     private lateinit var hexInput: EditText
@@ -104,22 +103,6 @@ class SettingsActivity : Activity() {
             setOnClickListener { openOverlayPermissionSettings() }
         })
 
-        accessibilityStatusText = TextView(this).apply {
-            textSize = 13f
-            setPadding(0, dp(8), 0, 0)
-        }
-        root.addView(accessibilityStatusText)
-        root.addView(Button(this).apply {
-            text = "Configurar Acessibilidade (Painel Rápido / Notificações)"
-            setOnClickListener {
-                try {
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                } catch (_: Exception) {
-                    toast("Não foi possível abrir Configurações de Acessibilidade.")
-                }
-            }
-        })
-
         // Section 2: Buttons
         root.addView(sectionHeader("Botões da Sidebar"))
         buttonsListContainer = LinearLayout(this).apply {
@@ -169,12 +152,6 @@ class SettingsActivity : Activity() {
             "Sobreposição: Ativada"
         } else {
             "Sobreposição: Pendente (necessária para exibir a barra)"
-        }
-        val a11yOk = CantucciniAccessibilityService.isRunning()
-        accessibilityStatusText.text = if (a11yOk) {
-            "Acessibilidade: Ativada"
-        } else {
-            "Acessibilidade: Inativa (necessária apenas para Painel Rápido e Notificações)"
         }
     }
 
@@ -284,8 +261,6 @@ class SettingsActivity : Activity() {
             ButtonType.APP_NORMAL -> "App normal • ${btn.packageName.orEmpty()}"
             ButtonType.ACTIVITY -> "Activity • ${btn.activityName?.substringAfterLast('.').orEmpty()}"
             ButtonType.SHORTCUT -> "Atalho • ${btn.intentUri?.take(36).orEmpty()}"
-            ButtonType.QUICK_SETTINGS -> "Painel Rápido"
-            ButtonType.NOTIFICATIONS -> "Painel de Notificações"
         }
     }
 
@@ -320,9 +295,7 @@ class SettingsActivity : Activity() {
             ButtonType.APP_POPUP to "3. App em modo janela (pop-up)",
             ButtonType.APP_NORMAL to "4. App normal",
             ButtonType.ACTIVITY to "5. Activity de um app",
-            ButtonType.SHORTCUT to "6. Atalho existente / URI",
-            ButtonType.QUICK_SETTINGS to "7. Painel Rápido",
-            ButtonType.NOTIFICATIONS to "8. Painel de Notificações"
+            ButtonType.SHORTCUT to "6. Atalho existente / URI"
         )
 
         val displayLabels = allTypes.map { (type, title) ->
@@ -340,8 +313,6 @@ class SettingsActivity : Activity() {
                 when (type) {
                     ButtonType.ASSISTANT -> addButton(SidebarButton(type = type, label = "Assistente"))
                     ButtonType.AI_SELECT -> addButton(SidebarButton(type = type, label = "AI Select"))
-                    ButtonType.QUICK_SETTINGS -> addButton(SidebarButton(type = type, label = "Painel Rápido"))
-                    ButtonType.NOTIFICATIONS -> addButton(SidebarButton(type = type, label = "Notificações"))
                     ButtonType.APP_POPUP -> showAppPickerDialog(forPopup = true, forActivity = false)
                     ButtonType.APP_NORMAL -> showAppPickerDialog(forPopup = false, forActivity = false)
                     ButtonType.ACTIVITY -> showAppPickerDialog(forPopup = false, forActivity = true)

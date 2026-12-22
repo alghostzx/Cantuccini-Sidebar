@@ -10,9 +10,7 @@ enum class ButtonType(val wireName: String, val isUnique: Boolean) {
     APP_POPUP("app_popup", false),
     APP_NORMAL("app_normal", false),
     ACTIVITY("activity", false),
-    SHORTCUT("shortcut", false),
-    QUICK_SETTINGS("quick_settings", true),
-    NOTIFICATIONS("notifications", true);
+    SHORTCUT("shortcut", false);
 
     companion object {
         fun fromWireName(name: String?): ButtonType? =

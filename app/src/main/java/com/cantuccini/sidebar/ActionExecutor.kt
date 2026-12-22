@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
-import android.provider.Settings
 import android.view.WindowManager
 import android.widget.Toast
 
@@ -32,8 +31,6 @@ object ActionExecutor {
             ButtonType.APP_NORMAL -> launchAppNormal(context, button.packageName)
             ButtonType.ACTIVITY -> launchActivity(context, button.packageName, button.activityName)
             ButtonType.SHORTCUT -> launchShortcut(context, button.intentUri)
-            ButtonType.QUICK_SETTINGS -> launchQuickSettings(context)
-            ButtonType.NOTIFICATIONS -> launchNotifications(context)
         }
     }
 
@@ -180,28 +177,6 @@ object ActionExecutor {
         } catch (_: Exception) {
             toast(context, "Não foi possível abrir o atalho.")
             false
-        }
-    }
-
-    private fun launchQuickSettings(context: Context): Boolean {
-        if (CantucciniAccessibilityService.openQuickSettings()) return true
-        promptAccessibility(context)
-        return false
-    }
-
-    private fun launchNotifications(context: Context): Boolean {
-        if (CantucciniAccessibilityService.openNotifications()) return true
-        promptAccessibility(context)
-        return false
-    }
-
-    private fun promptAccessibility(context: Context) {
-        toast(context, "Ative 'Cantuccini Sidebar (Painéis)' em Acessibilidade.")
-        try {
-            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
-        } catch (_: Exception) {
         }
     }
 

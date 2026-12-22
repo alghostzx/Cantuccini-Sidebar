@@ -399,8 +399,6 @@ object SidebarOverlayManager {
         val builtInRes = when (button.type) {
             ButtonType.ASSISTANT -> R.drawable.ic_btn_assistant
             ButtonType.AI_SELECT -> R.drawable.ic_btn_ai_select
-            ButtonType.QUICK_SETTINGS -> R.drawable.ic_btn_quick_settings
-            ButtonType.NOTIFICATIONS -> R.drawable.ic_btn_notifications
             ButtonType.SHORTCUT -> R.drawable.ic_btn_shortcut
             else -> null
         }

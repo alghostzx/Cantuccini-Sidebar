@@ -7,16 +7,14 @@ Projetada para ser acionada pelo **Samsung One Hand Operation+** (ou qualquer at
 ## Recursos
 
 - **Visual *Blur my Shell***: pílula flutuante com blur ao vivo restrito à barra, textura de *noise* configurável, cor/opacidade personalizáveis, posição vertical, altura máxima, tamanho dos ícones e duração da animação em `ms`.
-- **8 tipos de botões**:
+- **6 tipos de botões**:
   1. Assistente (Gemini sobreposto) `[único]`
   2. AI Select da One UI `[único]`
   3. Abrir app em modo janela (pop-up da One UI) `[múltiplos]`
   4. Abrir app normalmente `[múltiplos]`
   5. Abrir Activity exportada de um app (com busca e botão de teste) `[múltiplos]`
   6. Abrir Atalho existente (`ACTION_CREATE_SHORTCUT` ou URI/Intent manual) `[múltiplos]`
-  7. Abrir Painel Rápido `[único]`
-  8. Abrir Painel de Notificações `[único]`
-- **Sem `INTERNET`**: apenas `SYSTEM_ALERT_WINDOW`, `QUERY_ALL_PACKAGES` e serviço de acessibilidade opcional (para Painel Rápido e Notificações).
+- **Sem `INTERNET` e sem `AccessibilityService`**: apenas `SYSTEM_ALERT_WINDOW` e `QUERY_ALL_PACKAGES`.
 - **Backup local**: exportar e importar configuração em JSON pelo seletor de arquivos do sistema.
 
 ## Build (100% isolado via Docker)

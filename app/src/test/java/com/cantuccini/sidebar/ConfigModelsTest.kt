@@ -38,9 +38,7 @@ class ConfigModelsTest {
                     label = "Docs",
                     intentUri = "https://example.org",
                     iconBase64 = "AAAA"
-                ),
-                SidebarButton(id = "7", type = ButtonType.QUICK_SETTINGS, label = "Quick"),
-                SidebarButton(id = "8", type = ButtonType.NOTIFICATIONS, label = "Notif")
+                )
             ),
             appearance = AppearanceConfig(
                 side = SidebarSide.LEFT,
@@ -80,8 +78,8 @@ class ConfigModelsTest {
             {
               "version": 1,
               "buttons": [
-                {"id": "a", "type": "quick_settings", "label": "QS1"},
-                {"id": "b", "type": "quick_settings", "label": "QS2"},
+                {"id": "a", "type": "ai_select", "label": "AI1"},
+                {"id": "b", "type": "ai_select", "label": "AI2"},
                 {"id": "c", "type": "app_normal", "label": "App1", "packageName": "x.y"},
                 {"id": "d", "type": "app_normal", "label": "App2", "packageName": "z.w"}
               ]
@@ -89,14 +87,14 @@ class ConfigModelsTest {
         """.trimIndent()
         val imported = ConfigSerializer.fromJson(duplicateJson)
         assertEquals(3, imported.buttons.size)
-        assertEquals("QS1", imported.buttons[0].label)
+        assertEquals("AI1", imported.buttons[0].label)
     }
 
     @Test
     fun moveButtonReordersSafely() {
         val b1 = SidebarButton(id = "1", type = ButtonType.ASSISTANT, label = "1")
         val b2 = SidebarButton(id = "2", type = ButtonType.AI_SELECT, label = "2")
-        val b3 = SidebarButton(id = "3", type = ButtonType.NOTIFICATIONS, label = "3")
+        val b3 = SidebarButton(id = "3", type = ButtonType.APP_NORMAL, label = "3", packageName = "a.b")
         val list = listOf(b1, b2, b3)
 
         assertEquals(listOf(b2, b1, b3), ConfigRules.moveButton(list, 1, -1))

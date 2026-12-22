@@ -4,6 +4,4 @@
     <string name="settings_title">Cantuccini Configurações</string>
     <string name="shortcut_settings_short">Configurações</string>
     <string name="shortcut_settings_long">Abrir Configurações do Cantuccini</string>
-    <string name="accessibility_service_label">Cantuccini Sidebar (Painéis)</string>
-    <string name="accessibility_service_description">Usado apenas para abrir o Painel Rápido e o Painel de Notificações quando você tocar nesses botões da sidebar. Não lê nem coleta conteúdo da tela.</string>
 </resources>

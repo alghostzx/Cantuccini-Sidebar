@@ -39,9 +39,7 @@ object ConfigStore {
         return SidebarConfig(
             buttons = listOf(
                 SidebarButton(type = ButtonType.ASSISTANT, label = "Assistente"),
-                SidebarButton(type = ButtonType.AI_SELECT, label = "AI Select"),
-                SidebarButton(type = ButtonType.QUICK_SETTINGS, label = "Painel Rápido"),
-                SidebarButton(type = ButtonType.NOTIFICATIONS, label = "Notificações")
+                SidebarButton(type = ButtonType.AI_SELECT, label = "AI Select")
             ),
             appearance = AppearanceConfig()
         )
