@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -24,6 +25,8 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -42,10 +45,12 @@ class SettingsActivity : Activity() {
     private lateinit var buttonsListContainer: LinearLayout
     private lateinit var appearanceContainer: LinearLayout
     private lateinit var hexInput: EditText
+    private var livePreviewSwitch: Switch? = null
 
     private var density: Float = 1f
     private var overlayPromptShown: Boolean = false
     private var overlayPromptDialog: AlertDialog? = null
+    private var livePreviewEnabled: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +66,15 @@ class SettingsActivity : Activity() {
         super.onResume()
         refreshPermissionStatus()
         checkAndPromptOverlayPermission()
+    }
+
+    override fun onPause() {
+        if (livePreviewEnabled) {
+            livePreviewEnabled = false
+            livePreviewSwitch?.isChecked = false
+            SidebarOverlayManager.removeImmediately()
+        }
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -99,12 +113,7 @@ class SettingsActivity : Activity() {
             text = "Cantuccini Sidebar"
             textSize = 22f
             setTypeface(null, Typeface.BOLD)
-        })
-        root.addView(TextView(this).apply {
-            text = "Sem permissão de internet • Chame pelo One Hand Operation+"
-            textSize = 12f
-            alpha = 0.7f
-            setPadding(0, dp(2), 0, dp(14))
+            setPadding(0, 0, 0, dp(12))
         })
 
         // Preview button
@@ -115,36 +124,39 @@ class SettingsActivity : Activity() {
                     toast("Conceda primeiro a permissão 'Exibir sobre outros apps'.")
                     openOverlayPermissionSettings()
                 } else {
+                    if (livePreviewEnabled) {
+                        livePreviewEnabled = false
+                        livePreviewSwitch?.isChecked = false
+                    }
                     SidebarOverlayManager.toggle(applicationContext)
                 }
             }
         })
 
-        // Section 1: Permissions
+        // Section 1: Permissions (left status text + right graphic configure button)
         root.addView(sectionHeader("Permissões"))
-        overlayStatusText = TextView(this).apply { textSize = 13f }
-        root.addView(overlayStatusText)
-        root.addView(Button(this).apply {
-            text = "Configurar Sobreposição (Obrigatório)"
-            setOnClickListener { openOverlayPermissionSettings() }
-        })
+        overlayStatusText = TextView(this).apply { textSize = 14f }
+        root.addView(
+            createPermissionRow(
+                statusView = overlayStatusText,
+                contentDesc = "Configurar Sobreposição"
+            ) { openOverlayPermissionSettings() }
+        )
 
         if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
-            accessibilityStatusText = TextView(this).apply {
-                textSize = 13f
-                setPadding(0, dp(8), 0, 0)
-            }
-            root.addView(accessibilityStatusText)
-            root.addView(Button(this).apply {
-                text = "Configurar Acessibilidade (Painel Rápido / Notificações)"
-                setOnClickListener {
+            accessibilityStatusText = TextView(this).apply { textSize = 14f }
+            root.addView(
+                createPermissionRow(
+                    statusView = accessibilityStatusText!!,
+                    contentDesc = "Configurar Acessibilidade"
+                ) {
                     try {
                         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     } catch (_: Exception) {
                         toast("Não foi possível abrir Configurações de Acessibilidade.")
                     }
                 }
-            })
+            )
         }
 
         // Section 2: Buttons
@@ -258,9 +270,64 @@ class SettingsActivity : Activity() {
     private fun saveAndRefreshPreview() {
         config = config.copy(appearance = ConfigRules.clampAppearance(config.appearance))
         ConfigStore.save(this, config)
-        if (SidebarOverlayManager.isVisible()) {
-            SidebarOverlayManager.show(applicationContext, config)
+        if (livePreviewEnabled && Settings.canDrawOverlays(this)) {
+            SidebarOverlayManager.show(applicationContext, config, livePreview = true)
+        } else if (SidebarOverlayManager.isVisible()) {
+            SidebarOverlayManager.show(applicationContext, config, livePreview = false)
         }
+    }
+
+    private fun isNightMode(): Boolean {
+        val mode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return mode == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private fun uiMonoTint(): Int {
+        return if (isNightMode()) Color.argb(235, 240, 240, 240) else Color.argb(220, 32, 34, 38)
+    }
+
+    private fun createPermissionRow(
+        statusView: TextView,
+        contentDesc: String,
+        onClick: () -> Unit
+    ): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), dp(8), dp(6), dp(8))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(4)
+                bottomMargin = dp(4)
+            }
+            background = GradientDrawable().apply {
+                setColor(if (isNightMode()) Color.argb(28, 255, 255, 255) else Color.argb(14, 0, 0, 0))
+                cornerRadius = dp(10).toFloat()
+            }
+        }
+
+        statusView.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        row.addView(statusView)
+
+        val configBtn = ImageButton(this).apply {
+            val d = getDrawable(R.drawable.ic_btn_settings)?.mutate()
+            d?.setTint(uiMonoTint())
+            setImageDrawable(d)
+            contentDescription = contentDesc
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            background = GradientDrawable().apply {
+                setColor(if (isNightMode()) Color.argb(38, 255, 255, 255) else Color.argb(22, 0, 0, 0))
+                cornerRadius = dp(10).toFloat()
+            }
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply {
+                leftMargin = dp(8)
+            }
+            setOnClickListener { onClick() }
+        }
+        row.addView(configBtn)
+        return row
     }
 
     // ---- Buttons Management ----
@@ -276,17 +343,45 @@ class SettingsActivity : Activity() {
             return
         }
 
+        val monoTint = uiMonoTint()
+        val cardBgColor = if (isNightMode()) Color.argb(26, 255, 255, 255) else Color.argb(14, 0, 0, 0)
+
         config.buttons.forEachIndexed { index, btn ->
-            val row = LinearLayout(this).apply {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(10), dp(10), dp(8))
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = dp(4)
+                    bottomMargin = dp(4)
+                }
+                background = GradientDrawable().apply {
+                    setColor(cardBgColor)
+                    cornerRadius = dp(10).toFloat()
+                }
+            }
+
+            // Top row: Icon on the left + label & subtitle
+            val headerRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(6), dp(8), dp(6))
+                setOnClickListener { showEditButtonDialog(index, btn) }
             }
+
+            val iconView = ImageView(this).apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setImageDrawable(SidebarOverlayManager.resolveButtonIcon(this@SettingsActivity, btn, monoTint))
+                layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+                    rightMargin = dp(12)
+                }
+            }
+            headerRow.addView(iconView)
 
             val textCol = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                setOnClickListener { showEditButtonDialog(index, btn) }
             }
             textCol.addView(TextView(this).apply {
                 text = btn.label
@@ -296,46 +391,58 @@ class SettingsActivity : Activity() {
             textCol.addView(TextView(this).apply {
                 text = buttonSubtitle(btn)
                 textSize = 12f
-                alpha = 0.7f
+                alpha = 0.72f
             })
-            row.addView(textCol)
+            headerRow.addView(textCol)
+            card.addView(headerRow)
 
-            row.addView(smallActionButton("↑", index > 0) {
+            // Action row: comfortable, larger touch targets for reorder, test, remove
+            val actionsRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.END
+                setPadding(0, dp(8), 0, 0)
+            }
+            actionsRow.addView(actionButton("↑", index > 0) {
                 config = config.copy(buttons = ConfigRules.moveButton(config.buttons, index, -1))
                 saveAndRefreshPreview()
                 renderButtonsList()
             })
-            row.addView(smallActionButton("↓", index < config.buttons.lastIndex) {
+            actionsRow.addView(actionButton("↓", index < config.buttons.lastIndex) {
                 config = config.copy(buttons = ConfigRules.moveButton(config.buttons, index, 1))
                 saveAndRefreshPreview()
                 renderButtonsList()
             })
-            row.addView(smallActionButton("▶", true) {
+            actionsRow.addView(actionButton("▶", true) {
                 ActionExecutor.execute(this, btn)
             })
-            row.addView(smallActionButton("✕", true) {
+            actionsRow.addView(actionButton("✕", true) {
                 val updated = config.buttons.toMutableList().apply { removeAt(index) }
                 config = config.copy(buttons = updated)
                 saveAndRefreshPreview()
                 renderButtonsList()
             })
+            card.addView(actionsRow)
 
-            buttonsListContainer.addView(row)
+            buttonsListContainer.addView(card)
         }
     }
 
-    private fun smallActionButton(label: String, enabled: Boolean, onClick: () -> Unit): Button {
+    private fun actionButton(label: String, enabled: Boolean, onClick: () -> Unit): Button {
         return Button(this).apply {
             text = label
+            textSize = 16f
             isEnabled = enabled
-            minWidth = 0
-            minimumWidth = 0
-            setPadding(dp(8), dp(4), dp(8), dp(4))
+            alpha = if (enabled) 1f else 0.35f
+            minWidth = dp(48)
+            minimumWidth = dp(48)
+            minHeight = dp(42)
+            minimumHeight = dp(42)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                dp(42)
             ).apply {
-                leftMargin = dp(2)
+                leftMargin = dp(6)
             }
             setOnClickListener { onClick() }
         }
@@ -343,7 +450,7 @@ class SettingsActivity : Activity() {
 
     private fun buttonSubtitle(btn: SidebarButton): String {
         return when (btn.type) {
-            ButtonType.ASSISTANT -> "Assistente (Gemini sobreposto)"
+            ButtonType.ASSISTANT -> "Aplicativo de Assistência"
             ButtonType.AI_SELECT -> "AI Select (One UI)"
             ButtonType.APP_POPUP -> "Modo janela • ${btn.packageName.orEmpty()}"
             ButtonType.APP_NORMAL -> "App normal • ${btn.packageName.orEmpty()}"
@@ -380,7 +487,7 @@ class SettingsActivity : Activity() {
 
     private fun showAddButtonTypeDialog() {
         val allTypes = buildList {
-            add(ButtonType.ASSISTANT to "1. Assistente (Gemini)")
+            add(ButtonType.ASSISTANT to "1. Aplicativo de Assistência")
             add(ButtonType.AI_SELECT to "2. AI Select (One UI)")
             add(ButtonType.APP_POPUP to "3. App em modo janela (pop-up)")
             add(ButtonType.APP_NORMAL to "4. App normal")
@@ -405,7 +512,7 @@ class SettingsActivity : Activity() {
                     return@setItems
                 }
                 when (type) {
-                    ButtonType.ASSISTANT -> addButton(SidebarButton(type = type, label = "Assistente"))
+                    ButtonType.ASSISTANT -> addButton(SidebarButton(type = type, label = "Aplicativo de Assistência"))
                     ButtonType.AI_SELECT -> addButton(SidebarButton(type = type, label = "AI Select"))
                     ButtonType.QUICK_SETTINGS -> addButton(SidebarButton(type = type, label = "Painel Rápido"))
                     ButtonType.NOTIFICATIONS -> addButton(SidebarButton(type = type, label = "Notificações"))
@@ -678,6 +785,29 @@ class SettingsActivity : Activity() {
     private fun renderAppearanceControls() {
         appearanceContainer.removeAllViews()
         val a = config.appearance
+
+        // Live preview toggle: keeps sidebar open & non-touchable while adjusting sliders
+        val previewToggle = Switch(this).apply {
+            text = "Pré-visualização ao vivo enquanto edita"
+            isChecked = livePreviewEnabled
+            setPadding(0, dp(4), 0, dp(10))
+            setOnCheckedChangeListener { _, checked ->
+                if (checked && !Settings.canDrawOverlays(this@SettingsActivity)) {
+                    isChecked = false
+                    toast("Conceda primeiro a permissão 'Exibir sobre outros apps'.")
+                    openOverlayPermissionSettings()
+                    return@setOnCheckedChangeListener
+                }
+                livePreviewEnabled = checked
+                if (checked) {
+                    SidebarOverlayManager.show(applicationContext, config, livePreview = true)
+                } else {
+                    SidebarOverlayManager.removeImmediately()
+                }
+            }
+        }
+        livePreviewSwitch = previewToggle
+        appearanceContainer.addView(previewToggle)
 
         // Side selector
         appearanceContainer.addView(TextView(this).apply {

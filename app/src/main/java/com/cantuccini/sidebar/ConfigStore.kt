@@ -22,7 +22,7 @@ object ConfigStore {
         prefs.edit()
             .putString(KEY_CONFIG_JSON, ConfigSerializer.toJson(config))
             .putBoolean(KEY_INITIALIZED, true)
-            .apply()
+            .commit()
     }
 
     fun isFirstRun(context: Context): Boolean {
@@ -37,7 +37,7 @@ object ConfigStore {
 
     fun defaultInitialConfig(): SidebarConfig {
         val base = mutableListOf(
-            SidebarButton(type = ButtonType.ASSISTANT, label = "Assistente"),
+            SidebarButton(type = ButtonType.ASSISTANT, label = "Aplicativo de Assistência"),
             SidebarButton(type = ButtonType.AI_SELECT, label = "AI Select")
         )
         if (EditionBridge.SUPPORTS_ACCESSIBILITY) {

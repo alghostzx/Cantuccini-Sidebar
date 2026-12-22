@@ -42,8 +42,11 @@ object SidebarOverlayManager {
     private var activeWindowManager: WindowManager? = null
     private var activeAppearance: AppearanceConfig = AppearanceConfig()
     private var isAnimatingOut = false
+    private var isLivePreviewMode = false
 
     fun isVisible(): Boolean = activeRoot != null
+
+    fun isLivePreviewActive(): Boolean = activeRoot != null && isLivePreviewMode
 
     fun toggle(context: Context) {
         if (isVisible()) {
@@ -53,12 +56,18 @@ object SidebarOverlayManager {
         }
     }
 
-    fun show(context: Context, overrideConfig: SidebarConfig? = null) {
+    fun show(
+        context: Context,
+        overrideConfig: SidebarConfig? = null,
+        livePreview: Boolean = false
+    ) {
         val appCtx = context.applicationContext
         if (!Settings.canDrawOverlays(appCtx)) return
 
+        val wasLivePreview = isLivePreviewMode && activeRoot != null
         // If already visible, remove immediately before re-showing (e.g., live preview refresh)
         removeImmediately()
+        isLivePreviewMode = livePreview
 
         val config = overrideConfig ?: ConfigStore.load(appCtx)
         val appearance = ConfigRules.clampAppearance(config.appearance)
@@ -218,15 +227,23 @@ object SidebarOverlayManager {
 
         val useFallbackBlur = appearance.blurRadiusPx > 0 && !semBlurApplied
 
+        val baseFlags = if (livePreview) {
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        } else {
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        }
+
         val params = WindowManager.LayoutParams(
             pillWidthPx,
             actualHeightPx,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
-                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
-                if (useFallbackBlur) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0,
+            baseFlags or if (useFallbackBlur) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0,
             PixelFormat.TRANSLUCENT
         ).apply {
             this.gravity = gravity
@@ -238,34 +255,39 @@ object SidebarOverlayManager {
             windowAnimations = 0
         }
 
-        // Start off-screen for slide-in animation
+        // Start off-screen for slide-in animation (skip re-sliding when updating live preview)
+        val animateSlide = !wasLivePreview && appearance.animationDurationMs > 0
         val offscreenOffset = (pillWidthPx + edgeMarginPx + dp(16, density)).toFloat() *
             if (appearance.side == SidebarSide.LEFT) -1f else 1f
-        root.translationX = offscreenOffset
-        root.alpha = 0.2f
+        if (animateSlide) {
+            root.translationX = offscreenOffset
+            root.alpha = 0.2f
+        }
 
         try {
             wm.addView(root, params)
             activeRoot = root
             activeWindowManager = wm
             isAnimatingOut = false
-            root.requestFocus()
+            if (!livePreview) {
+                root.requestFocus()
+            }
 
-            val duration = appearance.animationDurationMs.toLong()
-            if (duration <= 0L) {
-                root.translationX = 0f
-                root.alpha = 1f
-            } else {
+            if (animateSlide) {
                 root.animate()
                     .translationX(0f)
                     .alpha(1f)
-                    .setDuration(duration)
+                    .setDuration(appearance.animationDurationMs.toLong())
                     .setInterpolator(DecelerateInterpolator(1.8f))
                     .start()
+            } else {
+                root.translationX = 0f
+                root.alpha = 1f
             }
         } catch (_: Exception) {
             activeRoot = null
             activeWindowManager = null
+            isLivePreviewMode = false
         }
     }
 
@@ -323,6 +345,7 @@ object SidebarOverlayManager {
         activeRoot = null
         activeWindowManager = null
         isAnimatingOut = false
+        isLivePreviewMode = false
         if (root != null && wm != null) {
             root.animate().cancel()
             try {
@@ -411,7 +434,7 @@ object SidebarOverlayManager {
         return container
     }
 
-    private fun resolveButtonIcon(context: Context, button: SidebarButton, monoTint: Int): Drawable? {
+    internal fun resolveButtonIcon(context: Context, button: SidebarButton, monoTint: Int): Drawable? {
         // Custom captured shortcut icon
         if (!button.iconBase64.isNullOrBlank()) {
             try {

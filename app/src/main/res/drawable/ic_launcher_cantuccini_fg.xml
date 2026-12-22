@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft drop shadow under saucer -->
+    <path
+        android:fillColor="#331A0B04"
+        android:pathData="M47,55.5m-25.5,0a25.5,25.5 0,1 1,51 0a25.5,25.5 0,1 1,-51 0" />
+
+    <!-- Porcelain saucer (pires) - outer rim -->
+    <path
+        android:fillColor="#F5EDE0"
+        android:pathData="M45.5,54m-25,0a25,25 0,1 1,50 0a25,25 0,1 1,-50 0" />
+
+    <!-- Saucer inner recessed ring -->
+    <path
+        android:fillColor="#EAE0CE"
+        android:pathData="M45.5,54m-19,0a19,19 0,1 1,38 0a19,19 0,1 1,-38 0" />
+    <path
+        android:fillColor="#F5EDE0"
+        android:pathData="M45.5,54m-17.8,0a17.8,17.8 0,1 1,35.6 0a17.8,17.8 0,1 1,-35.6 0" />
+
+    <!-- Cup handle pointing LEFT -->
+    <path
+        android:fillColor="#331A0B04"
+        android:pathData="M24.5,51.8h7.5v6.2h-7.5c-1.7,0 -3.1,-1.4 -3.1,-3.1s1.4,-3.1 3.1,-3.1z" />
+    <path
+        android:fillColor="#FFFBF4"
+        android:strokeColor="#DDD0BC"
+        android:strokeWidth="0.9"
+        android:pathData="M24.2,51h7.8v6h-7.8c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3z" />
+
+    <!-- Cup shadow on saucer -->
+    <path
+        android:fillColor="#2E1A0B04"
+        android:pathData="M46.6,55.2m-15.4,0a15.4,15.4 0,1 1,30.8 0a15.4,15.4 0,1 1,-30.8 0" />
+
+    <!-- Espresso cup rim (top-down) -->
+    <path
+        android:fillColor="#FFFBF4"
+        android:strokeColor="#DFD2BE"
+        android:strokeWidth="1"
+        android:pathData="M45.5,54m-15.2,0a15.2,15.2 0,1 1,30.4 0a15.2,15.2 0,1 1,-30.4 0" />
+
+    <!-- Espresso crema ring -->
+    <path
+        android:fillColor="#7A4927"
+        android:pathData="M45.5,54m-12.4,0a12.4,12.4 0,1 1,24.8 0a12.4,12.4 0,1 1,-24.8 0" />
+
+    <!-- Dark espresso coffee -->
+    <path
+        android:fillColor="#361A0C"
+        android:pathData="M45.5,54m-11.2,0a11.2,11.2 0,1 1,22.4 0a11.2,11.2 0,1 1,-22.4 0" />
+
+    <!-- Subtle glossy coffee highlight arc -->
+    <path
+        android:strokeColor="#4D8A5836"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M37.5,50.5A8.5,8.5 0,0 1,45.5 45.5" />
+
+    <!-- Vertical Cantuccini biscotti on the right side (echoing the vertical sidebar pill) -->
+    <!-- Drop shadow -->
+    <path
+        android:fillColor="#44170903"
+        android:pathData="M78.5,35.5c3.87,0 7,3.13 7,7v25c0,3.87 -3.13,7 -7,7s-7,-3.13 -7,-7v-25c0,-3.87 3.13,-7 7,-7z" />
+
+    <!-- Baked golden crust -->
+    <path
+        android:fillColor="#C47A36"
+        android:pathData="M77,34c3.87,0 7,3.13 7,7v26c0,3.87 -3.13,7 -7,7s-7,-3.13 -7,-7v-26c0,-3.87 3.13,-7 7,-7z" />
+
+    <!-- Warm toasted crumb interior -->
+    <path
+        android:fillColor="#E5AB66"
+        android:pathData="M77,36.2c2.65,0 4.8,2.15 4.8,4.8v26c0,2.65 -2.15,4.8 -4.8,4.8s-4.8,-2.15 -4.8,-4.8v-26c0,-2.65 2.15,-4.8 4.8,-4.8z" />
+
+    <!-- Minimalist almond specks inside the vertical cantuccini -->
+    <path
+        android:fillColor="#F7EAD3"
+        android:pathData="M75.8,41.5m-1.6,0a1.6,2.4 0,1 1,3.2 0a1.6,2.4 0,1 1,-3.2 0" />
+    <path
+        android:fillColor="#F7EAD3"
+        android:pathData="M78.6,48.5m-1.5,0a1.5,2.2 0,1 1,3 0a1.5,2.2 0,1 1,-3 0" />
+    <path
+        android:fillColor="#C9833E"
+        android:pathData="M75.3,54.2m-1.2,0a1.2,1.6 0,1 1,2.4 0a1.2,1.6 0,1 1,-2.4 0" />
+    <path
+        android:fillColor="#F7EAD3"
+        android:pathData="M78.3,59.5m-1.7,0a1.7,2.4 0,1 1,3.4 0a1.7,2.4 0,1 1,-3.4 0" />
+    <path
+        android:fillColor="#F7EAD3"
+        android:pathData="M75.7,66.2m-1.5,0a1.5,2.1 0,1 1,3 0a1.5,2.1 0,1 1,-3 0" />
+</vector>
