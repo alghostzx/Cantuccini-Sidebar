@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Saucer outer ring (clean monochrome outline) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.4"
+        android:pathData="M54,54m-25,0a25,25 0,1 1,50 0a25,25 0,1 1,-50 0" />
+
+    <!-- Left cup handle -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M32.2,51.4h6.8v5.2h-6.8c-1.44,0 -2.6,-1.16 -2.6,-2.6s1.16,-2.6 2.6,-2.6z" />
+
+    <!-- Espresso cup ring (hollow center for coffee) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.4"
+        android:pathData="M48.5,54m-11.2,0a11.2,11.2 0,1 1,22.4 0a11.2,11.2 0,1 1,-22.4 0" />
+
+    <!-- Vertical Cantuccini resting on the saucer -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M67,39c2.93,0 5.3,2.37 5.3,5.3v19.4c0,2.93 -2.37,5.3 -5.3,5.3s-5.3,-2.37 -5.3,-5.3v-19.4c0,-2.93 2.37,-5.3 5.3,-5.3z" />
+</vector>

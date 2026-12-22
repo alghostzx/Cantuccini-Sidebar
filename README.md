@@ -50,7 +50,7 @@ Every GitHub Release publishes two APKs signed with the same release key:
 ### Installing `safe` with Obtainium
 
 1. Add `https://github.com/alghostzx/Cantuccini-Sidebar` in **Obtainium**.
-2. Enable **Include prereleases** (while in `0.x` / `rc`) and set **Filter APKs by Regular Expression** to:
+2. Set **Filter APKs by Regular Expression** to:
    ```regex
    Cantuccini-Sidebar-safe-.*\.apk
    ```
@@ -60,7 +60,7 @@ Every GitHub Release publishes two APKs signed with the same release key:
 ### Installing `full` via `adb`
 
 ```bash
-adb install Cantuccini-Sidebar-full-v0.9.2-rc.apk
+adb install Cantuccini-Sidebar-full-v1.0.0.apk
 # On Android 15+ / One UI, allow restricted settings so Accessibility can be toggled on:
 adb shell appops set com.cantuccini.sidebar ACCESS_RESTRICTED_SETTINGS allow
 ```
