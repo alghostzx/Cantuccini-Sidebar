@@ -4,13 +4,19 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-enum class ButtonType(val wireName: String, val isUnique: Boolean) {
+enum class ButtonType(
+    val wireName: String,
+    val isUnique: Boolean,
+    val requiresAccessibility: Boolean = false
+) {
     ASSISTANT("assistant", true),
     AI_SELECT("ai_select", true),
     APP_POPUP("app_popup", false),
     APP_NORMAL("app_normal", false),
     ACTIVITY("activity", false),
-    SHORTCUT("shortcut", false);
+    SHORTCUT("shortcut", false),
+    QUICK_SETTINGS("quick_settings", true, requiresAccessibility = true),
+    NOTIFICATIONS("notifications", true, requiresAccessibility = true);
 
     companion object {
         fun fromWireName(name: String?): ButtonType? =

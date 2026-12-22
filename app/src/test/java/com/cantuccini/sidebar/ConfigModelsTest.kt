@@ -38,7 +38,9 @@ class ConfigModelsTest {
                     label = "Docs",
                     intentUri = "https://example.org",
                     iconBase64 = "AAAA"
-                )
+                ),
+                SidebarButton(id = "7", type = ButtonType.QUICK_SETTINGS, label = "Quick"),
+                SidebarButton(id = "8", type = ButtonType.NOTIFICATIONS, label = "Notif")
             ),
             appearance = AppearanceConfig(
                 side = SidebarSide.LEFT,

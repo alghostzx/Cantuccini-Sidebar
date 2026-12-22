@@ -39,8 +39,8 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      - name: Run unit tests
-        run: gradle --no-daemon testDebugUnitTest
+      - name: Run unit tests (safe + full)
+        run: gradle --no-daemon testSafeDebugUnitTest testFullDebugUnitTest
 
       - name: Decode release keystore
         id: keystore
@@ -51,49 +51,66 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 --decode > /tmp/cantuccini-release.jks
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "KEYSTORE_BASE64 secret not set; building unsigned release APK."
+            echo "KEYSTORE_BASE64 secret not set; building unsigned release APKs."
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build release APK
+      - name: Build release APKs (safe + full)
         env:
           KEYSTORE_PATH: /tmp/cantuccini-release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle --no-daemon assembleRelease
+        run: gradle --no-daemon assembleSafeRelease assembleFullRelease
 
-      - name: Verify APK (no INTERNET permission, 16KB alignment, signature)
+      - name: Verify APKs (no INTERNET, no Accessibility in safe, 16KB alignment, signature)
+        id: verify
         run: |
           BUILD_TOOLS="${ANDROID_HOME}/build-tools/35.0.0"
-          APK_PATH="app/build/outputs/apk/release/app-release.apk"
-          if [ ! -f "$APK_PATH" ]; then
-            APK_PATH="app/build/outputs/apk/release/app-release-unsigned.apk"
-          fi
-          echo "Inspecting APK: $APK_PATH"
+          VERSION="$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          mkdir -p dist
 
-          PERMS="$("${BUILD_TOOLS}/aapt2" dump permissions "$APK_PATH")"
-          echo "$PERMS"
-          if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
-            echo "ERROR: APK declares android.permission.INTERNET!" >&2
-            exit 1
-          fi
+          for FLAVOR in safe full; do
+            APK_PATH="app/build/outputs/apk/${FLAVOR}/release/app-${FLAVOR}-release.apk"
+            if [ ! -f "$APK_PATH" ]; then
+              APK_PATH="app/build/outputs/apk/${FLAVOR}/release/app-${FLAVOR}-release-unsigned.apk"
+            fi
+            echo "Inspecting [$FLAVOR] APK: $APK_PATH"
 
-          "${BUILD_TOOLS}/zipalign" -c -P 16 -v 4 "$APK_PATH" >/dev/null
-          echo "OK: 16KB zip alignment verified."
+            PERMS="$("${BUILD_TOOLS}/aapt2" dump permissions "$APK_PATH")"
+            echo "$PERMS"
+            if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
+              echo "ERROR: [$FLAVOR] APK declares android.permission.INTERNET!" >&2
+              exit 1
+            fi
 
-          if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
-            "${BUILD_TOOLS}/apksigner" verify --print-certs "$APK_PATH"
-          fi
+            if [ "$FLAVOR" = "safe" ]; then
+              if "${BUILD_TOOLS}/aapt2" dump xmltree --file AndroidManifest.xml "$APK_PATH" | grep -q "BIND_ACCESSIBILITY_SERVICE"; then
+                echo "ERROR: [safe] APK declares BIND_ACCESSIBILITY_SERVICE!" >&2
+                exit 1
+              fi
+              echo "OK: [safe] has no AccessibilityService."
+            fi
 
-          cp "$APK_PATH" "Cantuccini-Sidebar-release.apk"
+            "${BUILD_TOOLS}/zipalign" -c -P 16 -v 4 "$APK_PATH" >/dev/null
+            echo "OK: [$FLAVOR] 16KB zip alignment verified."
 
-      - name: Upload APK artifact
+            if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
+              "${BUILD_TOOLS}/apksigner" verify --print-certs "$APK_PATH"
+            fi
+
+            cp "$APK_PATH" "dist/Cantuccini-Sidebar-${FLAVOR}-v${VERSION}.apk"
+          done
+
+          ls -lh dist/
+
+      - name: Upload APK artifacts
         if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v7
         with:
-          name: Cantuccini-Sidebar-release
-          path: Cantuccini-Sidebar-release.apk
+          name: Cantuccini-Sidebar-v${{ steps.verify.outputs.version }}
+          path: dist/*.apk
 
       - name: Create GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
@@ -101,6 +118,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          gh release create "$TAG" "Cantuccini-Sidebar-release.apk" \
+          gh release create "$TAG" dist/*.apk \
             --title "Cantuccini Sidebar $TAG" \
             --generate-notes

@@ -36,11 +36,16 @@ object ConfigStore {
     }
 
     fun defaultInitialConfig(): SidebarConfig {
+        val base = mutableListOf(
+            SidebarButton(type = ButtonType.ASSISTANT, label = "Assistente"),
+            SidebarButton(type = ButtonType.AI_SELECT, label = "AI Select")
+        )
+        if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
+            base.add(SidebarButton(type = ButtonType.QUICK_SETTINGS, label = "Painel Rápido"))
+            base.add(SidebarButton(type = ButtonType.NOTIFICATIONS, label = "Notificações"))
+        }
         return SidebarConfig(
-            buttons = listOf(
-                SidebarButton(type = ButtonType.ASSISTANT, label = "Assistente"),
-                SidebarButton(type = ButtonType.AI_SELECT, label = "AI Select")
-            ),
+            buttons = base,
             appearance = AppearanceConfig()
         )
     }

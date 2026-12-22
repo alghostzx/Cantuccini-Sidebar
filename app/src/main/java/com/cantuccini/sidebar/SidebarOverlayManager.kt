@@ -125,7 +125,11 @@ object SidebarOverlayManager {
             setPadding(horizontalPadPx, dp(8, density), horizontalPadPx, dp(8, density))
         }
 
-        for (button in config.buttons) {
+        val visibleButtons = config.buttons.filter {
+            !it.type.requiresAccessibility || EditionBridge.SUPPORTS_ACCESSIBILITY
+        }
+
+        for (button in visibleButtons) {
             val btnView = createButtonView(
                 context = appCtx,
                 button = button,
@@ -140,7 +144,7 @@ object SidebarOverlayManager {
         }
 
         if (appearance.showSettingsGear) {
-            if (config.buttons.isNotEmpty()) {
+            if (visibleButtons.isNotEmpty()) {
                 val divider = View(appCtx).apply {
                     setBackgroundColor(
                         if (isLight) Color.argb(40, 0, 0, 0) else Color.argb(48, 255, 255, 255)
@@ -422,6 +426,8 @@ object SidebarOverlayManager {
         val builtInRes = when (button.type) {
             ButtonType.ASSISTANT -> R.drawable.ic_btn_assistant
             ButtonType.AI_SELECT -> R.drawable.ic_btn_ai_select
+            ButtonType.QUICK_SETTINGS -> R.drawable.ic_btn_quick_settings
+            ButtonType.NOTIFICATIONS -> R.drawable.ic_btn_notifications
             ButtonType.SHORTCUT -> R.drawable.ic_btn_shortcut
             else -> null
         }

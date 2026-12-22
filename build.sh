@@ -11,14 +11,18 @@ usage() {
 Usage: ./build.sh [command]
 
 Commands:
-  release     Run unit tests, build signed release APK, and verify permissions + 16KB alignment (default)
-  debug       Build debug APK
-  test        Run unit tests
-  verify      Verify release APK (no INTERNET permission + 16KB page alignment)
+  release     Run unit tests, build signed safe + full release APKs, and verify permissions + 16KB alignment (default)
+  debug       Build safe + full debug APKs
+  test        Run unit tests for both flavors
+  verify      Verify safe + full release APKs (no INTERNET, no Accessibility in safe, 16KB alignment, signature)
   rebuild     Rebuild the Docker build image
   gradle ...  Run arbitrary gradle arguments inside Docker
   shell       Open an interactive shell inside the Docker build container
 EOF
+}
+
+get_version_name() {
+    grep -E 'versionName\s*=' "$SCRIPT_DIR/app/build.gradle.kts" | head -n1 | sed -E 's/.*"([^"]+)".*/\1/'
 }
 
 ensure_image() {
@@ -56,29 +60,55 @@ run_in_docker() {
     docker "${docker_args[@]}" "$IMAGE_NAME" "$@"
 }
 
-verify_apk() {
-    local apk_path="app/build/outputs/apk/release/app-release.apk"
+verify_single_apk() {
+    local flavor="$1"
+    local apk_path="$2"
+
     if [[ ! -f "$SCRIPT_DIR/$apk_path" ]]; then
         echo "[build.sh] Release APK not found at $apk_path" >&2
         exit 1
     fi
 
-    echo "[build.sh] Verifying APK permissions (must NOT contain INTERNET)..."
+    echo "[build.sh] [$flavor] Verifying APK permissions (must NOT contain INTERNET)..."
     local perms
     perms="$(run_in_docker aapt2 dump permissions "$apk_path")"
     echo "$perms"
     if echo "$perms" | grep -q "android.permission.INTERNET"; then
-        echo "[build.sh] ERROR: APK unexpectedly declares android.permission.INTERNET!" >&2
+        echo "[build.sh] ERROR: [$flavor] APK unexpectedly declares android.permission.INTERNET!" >&2
         exit 1
     fi
-    echo "[build.sh] OK: No INTERNET permission found."
 
-    echo "[build.sh] Verifying 16KB zip alignment..."
+    if [[ "$flavor" == "safe" ]]; then
+        echo "[build.sh] [safe] Verifying manifest has NO AccessibilityService..."
+        if run_in_docker aapt2 dump xmltree --file AndroidManifest.xml "$apk_path" | grep -q "BIND_ACCESSIBILITY_SERVICE"; then
+            echo "[build.sh] ERROR: [safe] APK unexpectedly declares BIND_ACCESSIBILITY_SERVICE!" >&2
+            exit 1
+        fi
+        echo "[build.sh] OK: [safe] has no AccessibilityService."
+    fi
+
+    echo "[build.sh] [$flavor] Verifying 16KB zip alignment..."
     run_in_docker zipalign -c -P 16 -v 4 "$apk_path" >/dev/null
-    echo "[build.sh] OK: APK passes 16KB alignment check."
+    echo "[build.sh] OK: [$flavor] passes 16KB alignment check."
 
-    echo "[build.sh] Verifying APK signature..."
+    echo "[build.sh] [$flavor] Verifying APK signature..."
     run_in_docker apksigner verify --print-certs "$apk_path"
+}
+
+verify_apks() {
+    local version
+    version="$(get_version_name)"
+    local out_dir="app/build/outputs/apk/release-named"
+    mkdir -p "$SCRIPT_DIR/$out_dir"
+
+    for flavor in safe full; do
+        local src="app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk"
+        verify_single_apk "$flavor" "$src"
+        cp "$SCRIPT_DIR/$src" "$SCRIPT_DIR/$out_dir/Cantuccini-Sidebar-${flavor}-v${version}.apk"
+    done
+
+    echo "[build.sh] Release APKs ready:"
+    ls -lh "$SCRIPT_DIR/$out_dir/"Cantuccini-Sidebar-*-v"${version}".apk
 }
 
 CMD="${1:-release}"
@@ -91,20 +121,20 @@ case "$CMD" in
         ;;
     release)
         ensure_image
-        run_in_docker gradle --no-daemon testDebugUnitTest assembleRelease
-        verify_apk
+        run_in_docker gradle --no-daemon testSafeDebugUnitTest testFullDebugUnitTest assembleSafeRelease assembleFullRelease
+        verify_apks
         ;;
     debug)
         ensure_image
-        run_in_docker gradle --no-daemon assembleDebug
+        run_in_docker gradle --no-daemon assembleSafeDebug assembleFullDebug
         ;;
     test)
         ensure_image
-        run_in_docker gradle --no-daemon testDebugUnitTest
+        run_in_docker gradle --no-daemon testSafeDebugUnitTest testFullDebugUnitTest
         ;;
     verify)
         ensure_image
-        verify_apk
+        verify_apks
         ;;
     gradle)
         shift

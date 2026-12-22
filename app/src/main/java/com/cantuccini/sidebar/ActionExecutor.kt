@@ -31,10 +31,17 @@ object ActionExecutor {
             ButtonType.APP_NORMAL -> launchAppNormal(context, button.packageName)
             ButtonType.ACTIVITY -> launchActivity(context, button.packageName, button.activityName)
             ButtonType.SHORTCUT -> launchShortcut(context, button.intentUri)
+            ButtonType.QUICK_SETTINGS -> EditionBridge.openQuickSettings(context)
+            ButtonType.NOTIFICATIONS -> EditionBridge.openNotifications(context)
         }
     }
 
     private fun launchAssistant(context: Context): Boolean {
+        // In 'full' edition, try AccessibilityService overlay trigger (VoiceInteractionSession) first
+        if (EditionBridge.triggerAssistantOverlay(context)) {
+            return true
+        }
+
         val pm = context.packageManager
         val candidates = listOf(
             // Samsung One UI native AI Assist gateway -> opens Gemini directly

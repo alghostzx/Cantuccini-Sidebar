@@ -38,6 +38,7 @@ class SettingsActivity : Activity() {
 
     private lateinit var config: SidebarConfig
     private lateinit var overlayStatusText: TextView
+    private var accessibilityStatusText: TextView? = null
     private lateinit var buttonsListContainer: LinearLayout
     private lateinit var appearanceContainer: LinearLayout
     private lateinit var hexInput: EditText
@@ -128,6 +129,24 @@ class SettingsActivity : Activity() {
             setOnClickListener { openOverlayPermissionSettings() }
         })
 
+        if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
+            accessibilityStatusText = TextView(this).apply {
+                textSize = 13f
+                setPadding(0, dp(8), 0, 0)
+            }
+            root.addView(accessibilityStatusText)
+            root.addView(Button(this).apply {
+                text = "Configurar Acessibilidade (Overlay Gemini / Painéis)"
+                setOnClickListener {
+                    try {
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    } catch (_: Exception) {
+                        toast("Não foi possível abrir Configurações de Acessibilidade.")
+                    }
+                }
+            })
+        }
+
         // Section 2: Buttons
         root.addView(sectionHeader("Botões da Sidebar"))
         buttonsListContainer = LinearLayout(this).apply {
@@ -163,6 +182,20 @@ class SettingsActivity : Activity() {
         })
         root.addView(backupRow)
 
+        // Footer: Version & Flavor indicator
+        val versionName = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+        } catch (_: Exception) {
+            "?"
+        }
+        root.addView(TextView(this).apply {
+            text = "Cantuccini Sidebar v$versionName (${EditionBridge.EDITION_NAME})"
+            textSize = 12f
+            alpha = 0.6f
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(24), 0, dp(8))
+        })
+
         scroll.addView(root)
         setContentView(scroll)
 
@@ -182,6 +215,14 @@ class SettingsActivity : Activity() {
             "Sobreposição: Ativada"
         } else {
             "Sobreposição: Pendente (necessária para exibir a barra)"
+        }
+        if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
+            val a11yOk = EditionBridge.isAccessibilityRunning()
+            accessibilityStatusText?.text = if (a11yOk) {
+                "Acessibilidade: Ativada"
+            } else {
+                "Acessibilidade: Inativa (overlay do Assistente, Painel Rápido e Notificações)"
+            }
         }
     }
 
@@ -308,6 +349,8 @@ class SettingsActivity : Activity() {
             ButtonType.APP_NORMAL -> "App normal • ${btn.packageName.orEmpty()}"
             ButtonType.ACTIVITY -> "Activity • ${btn.activityName?.substringAfterLast('.').orEmpty()}"
             ButtonType.SHORTCUT -> "Atalho • ${btn.intentUri?.take(36).orEmpty()}"
+            ButtonType.QUICK_SETTINGS -> "Painel Rápido"
+            ButtonType.NOTIFICATIONS -> "Painel de Notificações"
         }
     }
 
@@ -336,14 +379,18 @@ class SettingsActivity : Activity() {
     }
 
     private fun showAddButtonTypeDialog() {
-        val allTypes = listOf(
-            ButtonType.ASSISTANT to "1. Assistente (Gemini sobreposto)",
-            ButtonType.AI_SELECT to "2. AI Select (One UI)",
-            ButtonType.APP_POPUP to "3. App em modo janela (pop-up)",
-            ButtonType.APP_NORMAL to "4. App normal",
-            ButtonType.ACTIVITY to "5. Activity de um app",
-            ButtonType.SHORTCUT to "6. Atalho existente / URI"
-        )
+        val allTypes = buildList {
+            add(ButtonType.ASSISTANT to "1. Assistente (Gemini)")
+            add(ButtonType.AI_SELECT to "2. AI Select (One UI)")
+            add(ButtonType.APP_POPUP to "3. App em modo janela (pop-up)")
+            add(ButtonType.APP_NORMAL to "4. App normal")
+            add(ButtonType.ACTIVITY to "5. Activity de um app")
+            add(ButtonType.SHORTCUT to "6. Atalho existente / URI")
+            if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
+                add(ButtonType.QUICK_SETTINGS to "7. Painel Rápido")
+                add(ButtonType.NOTIFICATIONS to "8. Painel de Notificações")
+            }
+        }
 
         val displayLabels = allTypes.map { (type, title) ->
             if (!ConfigRules.canAddButton(config.buttons, type)) "$title (já adicionado)" else title
@@ -360,6 +407,8 @@ class SettingsActivity : Activity() {
                 when (type) {
                     ButtonType.ASSISTANT -> addButton(SidebarButton(type = type, label = "Assistente"))
                     ButtonType.AI_SELECT -> addButton(SidebarButton(type = type, label = "AI Select"))
+                    ButtonType.QUICK_SETTINGS -> addButton(SidebarButton(type = type, label = "Painel Rápido"))
+                    ButtonType.NOTIFICATIONS -> addButton(SidebarButton(type = type, label = "Notificações"))
                     ButtonType.APP_POPUP -> showAppPickerDialog(forPopup = true, forActivity = false)
                     ButtonType.APP_NORMAL -> showAppPickerDialog(forPopup = false, forActivity = false)
                     ButtonType.ACTIVITY -> showAppPickerDialog(forPopup = false, forActivity = true)

@@ -55,8 +55,18 @@ android {
         applicationId = "com.cantuccini.sidebar"
         minSdk = 31
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.1.4"
+        versionCode = 6
+        versionName = "0.2.0"
+    }
+
+    flavorDimensions += "edition"
+    productFlavors {
+        create("safe") {
+            dimension = "edition"
+        }
+        create("full") {
+            dimension = "edition"
+        }
     }
 
     signingConfigs {
