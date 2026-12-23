@@ -96,14 +96,6 @@ object SidebarOverlayManager {
             appearance.backgroundOpacityPercent
         )
 
-        val pillDrawable = BlurPillDrawable(
-            cornerRadiusPx = cornerRadiusPx,
-            fillArgb = fillArgb,
-            noiseOpacityPercent = appearance.noiseOpacityPercent,
-            isLightSurface = isLight,
-            density = density
-        )
-
         val pillBorderDrawable = PillBorderDrawable(
             cornerRadiusPx = cornerRadiusPx,
             isLightSurface = isLight,
@@ -114,10 +106,11 @@ object SidebarOverlayManager {
             context = appCtx,
             side = appearance.side,
             cornerRadiusPx = cornerRadiusPx,
+            fillArgb = fillArgb,
             noiseOpacityPercent = appearance.noiseOpacityPercent,
             onDismissRequested = { hide() }
         ).apply {
-            background = pillDrawable
+            background = null
             foreground = pillBorderDrawable
             clipToOutline = true
             outlineProvider = object : ViewOutlineProvider() {
@@ -516,6 +509,7 @@ object SidebarOverlayManager {
         context: Context,
         private val side: SidebarSide,
         private val cornerRadiusPx: Float,
+        private val fillArgb: Int,
         private val noiseOpacityPercent: Int,
         private val onDismissRequested: () -> Unit
     ) : FrameLayout(context) {
@@ -524,7 +518,11 @@ object SidebarOverlayManager {
         private var downRawX = 0f
         private var downRawY = 0f
         private var draggingHorizontal = false
-        private val noiseRect = RectF()
+        private val surfaceRect = RectF()
+        private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = fillArgb
+        }
         private val noisePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
             shader = BitmapShader(
@@ -536,10 +534,13 @@ object SidebarOverlayManager {
         }
 
         override fun dispatchDraw(canvas: Canvas) {
-            // Draw grain noise above SemBlurInfo's background blur and below child icons
-            if (noiseOpacityPercent > 0 && width > 0 && height > 0) {
-                noiseRect.set(0f, 0f, width.toFloat(), height.toFloat())
-                canvas.drawRoundRect(noiseRect, cornerRadiusPx, cornerRadiusPx, noisePaint)
+            // Draw translucent background tint + grain noise above SemBlurInfo's live blur and below child icons
+            if (width > 0 && height > 0) {
+                surfaceRect.set(0f, 0f, width.toFloat(), height.toFloat())
+                canvas.drawRoundRect(surfaceRect, cornerRadiusPx, cornerRadiusPx, fillPaint)
+                if (noiseOpacityPercent > 0) {
+                    canvas.drawRoundRect(surfaceRect, cornerRadiusPx, cornerRadiusPx, noisePaint)
+                }
             }
             super.dispatchDraw(canvas)
         }
