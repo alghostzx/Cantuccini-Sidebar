@@ -45,6 +45,7 @@
     <string name="type_app_normal">App normal</string>
     <string name="type_activity">Activity</string>
     <string name="type_shortcut">Atalho</string>
+    <string name="type_media_play_pause">Reproduzir / Pausar mídia</string>
     <string name="type_quick_settings">Painel Rápido</string>
     <string name="type_notifications">Notificações</string>
 
@@ -54,8 +55,9 @@
     <string name="menu_type_app_normal">4. App normal</string>
     <string name="menu_type_activity">5. Activity de um app</string>
     <string name="menu_type_shortcut">6. Atalho existente / URI</string>
-    <string name="menu_type_quick_settings">7. Painel Rápido</string>
-    <string name="menu_type_notifications">8. Painel de Notificações</string>
+    <string name="menu_type_media_play_pause">7. Reproduzir / Pausar mídia</string>
+    <string name="menu_type_quick_settings">8. Painel Rápido</string>
+    <string name="menu_type_notifications">9. Painel de Notificações</string>
 
     <!-- Pickers -->
     <string name="picker_app_activity">Escolha o app (Activity)</string>
@@ -117,4 +119,5 @@
     <string name="err_activity_protected">Activity protegida/não exportada.</string>
     <string name="err_activity_open_failed">Não foi possível abrir esta Activity.</string>
     <string name="err_shortcut_open_failed">Não foi possível abrir o atalho.</string>
+    <string name="err_media_play_pause">Não foi possível enviar o comando de reprodução de mídia.</string>
 </resources>

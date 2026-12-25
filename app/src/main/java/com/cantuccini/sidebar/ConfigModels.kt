@@ -15,6 +15,7 @@ enum class ButtonType(
     APP_NORMAL("app_normal", false),
     ACTIVITY("activity", false),
     SHORTCUT("shortcut", false),
+    MEDIA_PLAY_PAUSE("media_play_pause", true),
     QUICK_SETTINGS("quick_settings", true, requiresAccessibility = true),
     NOTIFICATIONS("notifications", true, requiresAccessibility = true);
 

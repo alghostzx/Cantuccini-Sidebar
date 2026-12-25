@@ -41,6 +41,7 @@
     <string name="type_app_normal">Aplicación normal</string>
     <string name="type_activity">Activity</string>
     <string name="type_shortcut">Acceso directo</string>
+    <string name="type_media_play_pause">Reproducir / Pausar multimedia</string>
     <string name="type_quick_settings">Ajustes rápidos</string>
     <string name="type_notifications">Notificaciones</string>
 
@@ -50,8 +51,9 @@
     <string name="menu_type_app_normal">4. Aplicación normal</string>
     <string name="menu_type_activity">5. Activity de una app</string>
     <string name="menu_type_shortcut">6. Acceso directo / URI</string>
-    <string name="menu_type_quick_settings">7. Panel de ajustes rápidos</string>
-    <string name="menu_type_notifications">8. Panel de notificaciones</string>
+    <string name="menu_type_media_play_pause">7. Reproducir / Pausar multimedia</string>
+    <string name="menu_type_quick_settings">8. Panel de ajustes rápidos</string>
+    <string name="menu_type_notifications">9. Panel de notificaciones</string>
 
     <string name="picker_app_activity">Elegir aplicación (Activity)</string>
     <string name="picker_app_popup">Elegir aplicación (Ventana emergente)</string>
@@ -109,4 +111,5 @@
     <string name="err_activity_protected">Activity protegida o no exportada.</string>
     <string name="err_activity_open_failed">No se pudo abrir esta Activity.</string>
     <string name="err_shortcut_open_failed">No se pudo abrir el acceso directo.</string>
+    <string name="err_media_play_pause">No se pudo enviar el comando de reproducción.</string>
 </resources>

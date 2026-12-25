@@ -41,6 +41,7 @@
     <string name="type_app_normal">Application normale</string>
     <string name="type_activity">Activity</string>
     <string name="type_shortcut">Raccourci</string>
+    <string name="type_media_play_pause">Lecture / Pause média</string>
     <string name="type_quick_settings">Paramètres rapides</string>
     <string name="type_notifications">Notifications</string>
 
@@ -50,8 +51,9 @@
     <string name="menu_type_app_normal">4. Application normale</string>
     <string name="menu_type_activity">5. Activity d\'une appli</string>
     <string name="menu_type_shortcut">6. Raccourci existant / URI</string>
-    <string name="menu_type_quick_settings">7. Volet des paramètres rapides</string>
-    <string name="menu_type_notifications">8. Volet des notifications</string>
+    <string name="menu_type_media_play_pause">7. Lecture / Pause média</string>
+    <string name="menu_type_quick_settings">8. Volet des paramètres rapides</string>
+    <string name="menu_type_notifications">9. Volet des notifications</string>
 
     <string name="picker_app_activity">Choisir une appli (Activity)</string>
     <string name="picker_app_popup">Choisir une appli (Fenêtre contextuelle)</string>
@@ -109,4 +111,5 @@
     <string name="err_activity_protected">Activity protégée ou non exportée.</string>
     <string name="err_activity_open_failed">Impossible d\'ouvrir cette Activity.</string>
     <string name="err_shortcut_open_failed">Impossible d\'ouvrir ce raccourci.</string>
+    <string name="err_media_play_pause">Impossible d\'envoyer la commande lecture/pause.</string>
 </resources>

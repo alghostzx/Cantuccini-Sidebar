@@ -591,6 +591,7 @@ class SettingsActivity : Activity() {
             ButtonType.APP_NORMAL -> "${getString(R.string.type_app_normal)} • ${btn.packageName.orEmpty()}"
             ButtonType.ACTIVITY -> "${getString(R.string.type_activity)} • ${btn.activityName?.substringAfterLast('.').orEmpty()}"
             ButtonType.SHORTCUT -> "${getString(R.string.type_shortcut)} • ${btn.intentUri?.take(36).orEmpty()}"
+            ButtonType.MEDIA_PLAY_PAUSE -> getString(R.string.type_media_play_pause)
             ButtonType.QUICK_SETTINGS -> getString(R.string.type_quick_settings)
             ButtonType.NOTIFICATIONS -> getString(R.string.type_notifications)
         }
@@ -628,6 +629,7 @@ class SettingsActivity : Activity() {
             add(ButtonType.APP_NORMAL to getString(R.string.menu_type_app_normal))
             add(ButtonType.ACTIVITY to getString(R.string.menu_type_activity))
             add(ButtonType.SHORTCUT to getString(R.string.menu_type_shortcut))
+            add(ButtonType.MEDIA_PLAY_PAUSE to getString(R.string.menu_type_media_play_pause))
             if (EditionBridge.SUPPORTS_ACCESSIBILITY) {
                 add(ButtonType.QUICK_SETTINGS to getString(R.string.menu_type_quick_settings))
                 add(ButtonType.NOTIFICATIONS to getString(R.string.menu_type_notifications))
@@ -650,6 +652,7 @@ class SettingsActivity : Activity() {
                 when (type) {
                     ButtonType.ASSISTANT -> addButton(SidebarButton(type = type, label = getString(R.string.type_assistant)))
                     ButtonType.AI_SELECT -> addButton(SidebarButton(type = type, label = "AI Select"))
+                    ButtonType.MEDIA_PLAY_PAUSE -> addButton(SidebarButton(type = type, label = getString(R.string.type_media_play_pause)))
                     ButtonType.QUICK_SETTINGS -> addButton(SidebarButton(type = type, label = getString(R.string.type_quick_settings)))
                     ButtonType.NOTIFICATIONS -> addButton(SidebarButton(type = type, label = getString(R.string.type_notifications)))
                     ButtonType.APP_POPUP -> showAppPickerDialog(forPopup = true, forActivity = false)

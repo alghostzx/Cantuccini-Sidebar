@@ -5,7 +5,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
+import android.media.AudioManager
 import android.net.Uri
+import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.WindowManager
 import android.widget.Toast
 
@@ -31,6 +34,7 @@ object ActionExecutor {
             ButtonType.APP_NORMAL -> launchAppNormal(context, button.packageName)
             ButtonType.ACTIVITY -> launchActivity(context, button.packageName, button.activityName)
             ButtonType.SHORTCUT -> launchShortcut(context, button.intentUri)
+            ButtonType.MEDIA_PLAY_PAUSE -> dispatchMediaPlayPause(context)
             ButtonType.QUICK_SETTINGS -> EditionBridge.openQuickSettings(context)
             ButtonType.NOTIFICATIONS -> EditionBridge.openNotifications(context)
         }
@@ -198,6 +202,21 @@ object ActionExecutor {
             true
         } catch (_: Exception) {
             toast(context, context.getString(R.string.err_shortcut_open_failed))
+            false
+        }
+    }
+
+    private fun dispatchMediaPlayPause(context: Context): Boolean {
+        return try {
+            val audioManager = context.getSystemService(AudioManager::class.java)
+            val now = SystemClock.uptimeMillis()
+            val down = KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, 0)
+            val up = KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, 0)
+            audioManager.dispatchMediaKeyEvent(down)
+            audioManager.dispatchMediaKeyEvent(up)
+            true
+        } catch (_: Exception) {
+            toast(context, context.getString(R.string.err_media_play_pause))
             false
         }
     }

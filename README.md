@@ -33,8 +33,9 @@
   4. **Open App Normally** `[multiple]` — launches any installed app fullscreen.
   5. **Open App Activity** `[multiple]` — searchable picker listing exported Activities of any installed app, with a built-in **Test** button.
   6. **Open Shortcut / URI** `[multiple]` — supports native `ACTION_CREATE_SHORTCUT` providers and manual URIs / `intent:` strings.
-  7. **Quick Settings Panel** `[unique — full flavor only]`
-  8. **Notification Shade** `[unique — full flavor only]`
+  7. **Play / Pause Media** `[unique]` — dispatches `KEYCODE_MEDIA_PLAY_PAUSE` via `AudioManager` to resume/pause the active player or wake the last media app (works in **both** `safe` and `full` with zero extra permissions).
+  8. **Quick Settings Panel** `[unique — full flavor only]`
+  9. **Notification Shade** `[unique — full flavor only]`
 - **Coffee & Cantuccini Settings UI**: live-preview toggle while dragging appearance sliders (side, vertical position, max height, icon size, animation duration in ms, background color presets/hex, opacity, blur radius, noise intensity, gear visibility), local JSON export/import backup, and automatic locale detection.
 - **Languages**: English, Português (Brasil), Español, Français, Deutsch, Italiano.
 
@@ -44,7 +45,7 @@ Every GitHub Release publishes two APKs signed with the same release key:
 
 | Edition | APK | Recommended Install | Details |
 |---|---|---|---|
-| **`safe`** | `Cantuccini-Sidebar-safe-vX.Y.Z.apk` | **Obtainium** or browser | No `AccessibilityService`. Installs freely without triggering Google Play Protect's Enhanced Fraud Protection block. Includes all 6 core button types (including native Gemini overlay via `Activity.showAssist()`). |
+| **`safe`** | `Cantuccini-Sidebar-safe-vX.Y.Z.apk` | **Obtainium** or browser | No `AccessibilityService`. Installs freely without triggering Google Play Protect's Enhanced Fraud Protection block. Includes all 7 core button types (including native Gemini overlay via `Activity.showAssist()` and Play/Pause media). |
 | **`full`** | `Cantuccini-Sidebar-full-vX.Y.Z.apk` | **`adb install`** | Everything in `safe` plus a minimal `AccessibilityService` exclusively for **Quick Settings** and **Notification Shade**. |
 
 ### Installing `safe` with Obtainium

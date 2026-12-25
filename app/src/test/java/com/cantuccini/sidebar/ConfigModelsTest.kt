@@ -39,8 +39,9 @@ class ConfigModelsTest {
                     intentUri = "https://example.org",
                     iconBase64 = "AAAA"
                 ),
-                SidebarButton(id = "7", type = ButtonType.QUICK_SETTINGS, label = "Quick"),
-                SidebarButton(id = "8", type = ButtonType.NOTIFICATIONS, label = "Notif")
+                SidebarButton(id = "7", type = ButtonType.MEDIA_PLAY_PAUSE, label = "Play/Pause"),
+                SidebarButton(id = "8", type = ButtonType.QUICK_SETTINGS, label = "Quick"),
+                SidebarButton(id = "9", type = ButtonType.NOTIFICATIONS, label = "Notif")
             ),
             appearance = AppearanceConfig(
                 side = SidebarSide.LEFT,
