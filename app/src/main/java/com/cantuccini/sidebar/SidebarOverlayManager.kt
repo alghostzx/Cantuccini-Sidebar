@@ -233,7 +233,9 @@ object SidebarOverlayManager {
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
         } else {
+            // FLAG_NOT_FOCUSABLE prevents stealing IME/keyboard focus from foreground apps (e.g. Termux + AI Select).
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
@@ -269,9 +271,6 @@ object SidebarOverlayManager {
             activeRoot = root
             activeWindowManager = wm
             isAnimatingOut = false
-            if (!livePreview) {
-                root.requestFocus()
-            }
 
             if (animateSlide) {
                 root.animate()

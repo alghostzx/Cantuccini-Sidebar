@@ -55,8 +55,8 @@ android {
         applicationId = "com.cantuccini.sidebar"
         minSdk = 31
         targetSdk = 35
-        versionCode = 15
-        versionName = "1.1.0"
+        versionCode = 16
+        versionName = "1.1.1"
     }
 
     flavorDimensions += "edition"

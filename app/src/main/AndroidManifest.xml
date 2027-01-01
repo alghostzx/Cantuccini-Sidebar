@@ -21,7 +21,8 @@
             android:noHistory="true"
             android:launchMode="singleInstance"
             android:taskAffinity=""
-            android:theme="@style/Theme.Cantuccini.Trampoline">
+            android:windowSoftInputMode="stateUnchanged"
+            android:theme="@style/Theme.Cantuccini.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
